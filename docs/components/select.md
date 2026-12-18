@@ -90,6 +90,9 @@ Select 用于从一组选项中取值。单选返回 `string`，多选返回 `st
 :::demo select/variants 下划线与无边界选择框
 :::
 
+:::demo select/events 事件：change / clear / visibleChange
+:::
+
 ## API
 
 ### Select Attributes
@@ -109,12 +112,20 @@ Select 用于从一组选项中取值。单选返回 `string`，多选返回 `st
 | `loading` | 是否显示加载状态 | `boolean` | `false` |
 | `maxTagCount` | 多选时最多直接显示的标签数 | `number` | - |
 | `label` | 字段标签 | `string` | - |
-| `placeholder` | 占位文本 | `string` | `'请选择'` |
+| `placeholder` | 占位文本 | `string` | `'Select'` |
 | `message` | 辅助或错误文案 | `string` | - |
-| `emptyText` | 无选项时的文案 | `string` | `'无选项'` |
-| `noResultText` | 搜索无结果时的文案 | `string` | `'无搜索结果'` |
+| `emptyText` | 无选项时的文案 | `string` | `'No options'` |
+| `noResultText` | 搜索无结果时的文案 | `string` | `'No results'` |
 | `optionLines` | 选项行数 | `1 \| 2` | `1` |
 | `variant` | 选择框样式 | `default \| underline \| borderless` | `default` |
+
+### Select Events
+
+| 事件 | 说明 | 参数 |
+| --- | --- | --- |
+| `change` | 用户改选或删除标签时触发（程序写入 `v-model` 不触发） | `(value: string \| string[] \| null)` |
+| `clear` | 点击清除按钮后触发 | - |
+| `visibleChange` | 下拉面板展开或收起时触发 | `(open: boolean)` |
 
 ### Select Slots
 

@@ -1,0 +1,177 @@
+.ud-command-palette-root {
+  --ud-command-palette-offset: 12vh;
+  --ud-command-palette-width: 560px;
+
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: var(--ud-command-palette-offset) var(--ud-space-5) var(--ud-space-5);
+}
+
+.ud-command-palette__mask {
+  position: absolute;
+  inset: 0;
+  background: var(--ud-color-mask);
+}
+
+.ud-command-palette {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: min(var(--ud-command-palette-width), 100%);
+  max-height: 70vh;
+  overflow: hidden;
+  border: var(--ud-border-width) solid var(--ud-color-border-card);
+  border-radius: var(--ud-radius-m);
+  background: var(--ud-color-bg-surface);
+  box-shadow: var(--ud-shadow-down-s5);
+  color: var(--ud-color-text);
+  font-family: var(--ud-font-family);
+  font-size: var(--ud-font-size-body);
+  line-height: var(--ud-line-body);
+}
+
+.ud-command-palette__search {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--ud-space-3);
+  height: var(--ud-control-height-xl);
+  padding: 0 var(--ud-space-4);
+  border-bottom: var(--ud-border-width) solid var(--ud-color-border-card);
+}
+
+.ud-command-palette__search-icon {
+  flex: none;
+  color: var(--ud-color-icon-tertiary);
+  font-size: var(--ud-icon-size-sm);
+}
+
+.ud-command-palette__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--ud-color-text);
+  font: inherit;
+}
+
+.ud-command-palette__input::placeholder {
+  color: var(--ud-color-text-placeholder);
+}
+
+.ud-command-palette__esc {
+  flex: none;
+  padding: 0 var(--ud-space-2);
+  border: var(--ud-border-width) solid var(--ud-color-border-card);
+  border-radius: var(--ud-radius-xs);
+  color: var(--ud-color-text-placeholder);
+  font-size: var(--ud-font-size-caption);
+  line-height: var(--ud-line-caption);
+}
+
+.ud-command-palette__list {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: var(--ud-space-2) 0;
+  overflow-y: auto;
+}
+
+.ud-command-palette__group-label {
+  padding: var(--ud-space-2) var(--ud-space-4) var(--ud-space-1);
+  color: var(--ud-color-text-secondary);
+  font-size: var(--ud-font-size-body-sm);
+  font-weight: var(--ud-font-weight-medium);
+  line-height: var(--ud-line-body-sm);
+}
+
+.ud-command-palette__option {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--ud-space-3);
+  width: calc(100% - var(--ud-space-4));
+  min-height: var(--ud-control-height-lg);
+  margin: 0 var(--ud-space-2);
+  padding: 0 var(--ud-space-3);
+  border: 0;
+  border-radius: var(--ud-radius-xs);
+  background: transparent;
+  color: var(--ud-color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ud-command-palette__option:hover:not(:disabled),
+.ud-command-palette__option.is-active:not(:disabled) {
+  background: var(--ud-color-fill-tertiary);
+}
+
+.ud-command-palette__option:disabled {
+  color: var(--ud-color-text-disabled);
+  cursor: not-allowed;
+}
+
+.ud-command-palette__option-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  color: var(--ud-color-icon-secondary);
+  font-size: var(--ud-icon-size-xs);
+}
+
+.ud-command-palette__option:disabled .ud-command-palette__option-icon {
+  color: var(--ud-color-icon-disabled);
+}
+
+.ud-command-palette__option-content {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.ud-command-palette__option-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ud-command-palette__option-description {
+  overflow: hidden;
+  color: var(--ud-color-text-secondary);
+  font-size: var(--ud-font-size-body-sm);
+  line-height: var(--ud-line-body-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ud-command-palette__option:disabled .ud-command-palette__option-description {
+  color: var(--ud-color-text-disabled);
+}
+
+.ud-command-palette__shortcut {
+  flex: none;
+  padding: 0 var(--ud-space-2);
+  border-radius: var(--ud-radius-xs);
+  background: var(--ud-color-bg-2);
+  color: var(--ud-color-text-secondary);
+  font-size: var(--ud-font-size-caption);
+  line-height: var(--ud-line-caption);
+}
+
+.ud-command-palette__empty {
+  padding: var(--ud-space-8) var(--ud-space-4);
+  color: var(--ud-color-text-secondary);
+  font-size: var(--ud-font-size-body-sm);
+  line-height: var(--ud-line-body-sm);
+  text-align: center;
+}

@@ -3,6 +3,8 @@ import type { Component } from 'vue'
 import type { DropdownPlacement } from '../dropdown/types'
 import type { ButtonSize, ButtonType } from './types'
 import { Down } from '@icon-park/vue-next'
+import { computed } from 'vue'
+import { useComponentSize, useLocale } from '../../config'
 import ParkIcon from '../../internal/park-icon.vue'
 import Dropdown from '../dropdown/Dropdown.vue'
 import Button from './Button.vue'
@@ -10,13 +12,13 @@ import Button from './Button.vue'
 const {
   text = '',
   type = 'primary',
-  size = 'md',
+  size,
   disabled = false,
   loading = false,
   icon,
   placement = 'bottom-end',
   menuWidth,
-  ariaLabel = '更多操作',
+  ariaLabel,
   block = false,
 } = defineProps<{
   text?: string
@@ -35,6 +37,12 @@ const emit = defineEmits<{
   click: [event: MouseEvent]
   select: [command: string | undefined]
 }>()
+const resolvedSize = useComponentSize('Button', {
+  local: () => size,
+  fallback: 'md',
+})
+const locale = useLocale()
+const resolvedAriaLabel = computed(() => ariaLabel ?? locale.value.common.moreActions)
 </script>
 
 <template>
@@ -45,7 +53,7 @@ const emit = defineEmits<{
     <Button
       class="ud-split-button__main"
       :type="type"
-      :size="size"
+      :size="resolvedSize"
       :disabled="disabled"
       :loading="loading"
       :icon="icon"
@@ -64,10 +72,10 @@ const emit = defineEmits<{
       <Button
         class="ud-split-button__toggle"
         :type="type"
-        :size="size"
+        :size="resolvedSize"
         :disabled="disabled || loading"
         icon-only
-        :aria-label="ariaLabel"
+        :aria-label="resolvedAriaLabel"
       >
         <template #icon><ParkIcon :icon="Down" /></template>
       </Button>

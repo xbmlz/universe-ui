@@ -42,7 +42,7 @@ const placements: TooltipPlacement[] = [
   margin: 24px auto;
   border: 1px solid var(--ud-color-border-card);
   border-radius: var(--ud-radius-s);
-  background: var(--ud-color-bg-white);
+  background: var(--ud-color-bg-surface);
 }
 
 .tooltip-placement__item {

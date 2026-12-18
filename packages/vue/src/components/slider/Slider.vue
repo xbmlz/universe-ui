@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import type { SliderMarks } from './types'
 import { useEventListener } from '@vueuse/core'
-import { computed, onMounted, shallowRef, useTemplateRef } from 'vue'
+import { computed, onMounted, shallowRef, useId, useTemplateRef } from 'vue'
+import { useLocale } from '../../config'
 import { clampNumber } from '../input/number'
 
 /*
@@ -19,6 +20,9 @@ const {
   vertical = false,
   showTooltip = true,
   marks,
+  required = false,
+  error = false,
+  message,
   label,
   labelFormatter,
 } = defineProps<{
@@ -30,11 +34,22 @@ const {
   vertical?: boolean
   showTooltip?: boolean
   marks?: SliderMarks
+  required?: boolean
+  error?: boolean
+  message?: string
   label?: string
   labelFormatter?: (value: number) => string
 }>()
 
+const emit = defineEmits<{
+  /** The value settled after a drag, a rail click or a keyboard nudge. */
+  change: [value: number | [number, number]]
+}>()
+
 const model = defineModel<number | [number, number]>({ default: 0 })
+const locale = useLocale()
+const sliderId = useId()
+const messageId = computed(() => `${sliderId}-message`)
 
 const trackRef = useTemplateRef<HTMLElement>('track')
 const dragging = shallowRef<number | null>(null)
@@ -71,22 +86,30 @@ function valueAt(clientX: number, clientY: number) {
   return clampNumber(min + Math.min(1, Math.max(0, ratio)) * span.value, { min, max, step })
 }
 
-function apply(index: number, value: number) {
-  const low = Math.min(pair.value[0], pair.value[1])
-  const high = Math.max(pair.value[0], pair.value[1])
+/** Writes the value and returns it, so callers can emit without re-reading model. */
+function apply(index: number, value: number): number | [number, number] {
   if (!isRange.value) {
     model.value = value
-    return
+    return value
   }
-  model.value = index === 0
-    ? [
-        Math.min(value, high),
-        high,
-      ]
-    : [
-        low,
-        Math.max(value, low),
-      ]
+  // slider.md: either thumb can be dragged past the other; the pair stays a
+  // two-value array and is sorted back into [start, end] on release.
+  const next: [number, number] = [pair.value[0], pair.value[1]]
+  next[index] = value
+  model.value = next
+  return next
+}
+
+function normalizeRange() {
+  if (!isRange.value)
+    return model.value
+  const [start, end] = pair.value
+  if (start > end) {
+    const sorted: [number, number] = [end, start]
+    model.value = sorted
+    return sorted
+  }
+  return model.value
 }
 
 function nearest(value: number) {
@@ -122,7 +145,9 @@ function onMove(event: PointerEvent) {
 }
 
 function stop() {
+  const value = normalizeRange()
   dragging.value = null
+  emit('change', value)
 }
 
 function onThumbKeydown(index: number, event: KeyboardEvent) {
@@ -146,6 +171,7 @@ function onThumbKeydown(index: number, event: KeyboardEvent) {
     apply(index, event.key === 'Home'
       ? min
       : max)
+    emit('change', normalizeRange())
     return
   }
   else {
@@ -157,6 +183,7 @@ function onThumbKeydown(index: number, event: KeyboardEvent) {
     pair.value[isRange.value ? index : 0]! + direction * step,
     { min, max, step },
   ))
+  emit('change', normalizeRange())
 }
 
 useEventListener(windowTarget, 'pointermove', onMove)
@@ -200,6 +227,7 @@ function pickMark(value: number) {
   if (blocked.value)
     return
   apply(nearest(value), value)
+  normalizeRange()
 }
 
 const activeValue = computed(() => pair.value[dragging.value ?? focusedThumb.value ?? 0] ?? min)
@@ -222,12 +250,21 @@ const bubbleText = computed(() => (labelFormatter
       'ud-slider--disabled': disabled,
       'ud-slider--readonly': readonly,
       'ud-slider--range': isRange,
+      'ud-slider--error': error,
+      'ud-slider--required': required,
     }"
   >
     <label
       v-if="label"
       class="ud-slider__label"
-    >{{ label }}</label>
+      :for="sliderId"
+    >
+      <span
+        v-if="required"
+        class="ud-input__required"
+        aria-hidden="true"
+      >*</span>{{ label }}
+    </label>
     <div
       ref="track"
       class="ud-slider__track"
@@ -252,17 +289,21 @@ const bubbleText = computed(() => (labelFormatter
       </span>
       <button
         v-for="index in thumbs"
+        :id="index === 0 ? sliderId : undefined"
         :key="index"
         type="button"
         class="ud-slider__thumb"
         :style="thumbStyle(index)"
         role="slider"
-        :aria-label="isRange ? (index === 0 ? '最小值' : '最大值') : (label ?? '取值')"
+        :aria-label="isRange ? (index === 0 ? locale.slider.minimum : locale.slider.maximum) : (label ?? locale.slider.value)"
         :aria-valuenow="pair[isRange ? index : 0]"
         :aria-valuemin="min"
         :aria-valuemax="max"
         :aria-orientation="vertical ? 'vertical' : 'horizontal'"
-        :aria-disabled="blocked || undefined"
+        :aria-required="required ? 'true' : undefined"
+        :aria-invalid="error ? 'true' : undefined"
+        :aria-describedby="message ? messageId : undefined"
+        :aria-disabled="blocked ? 'true' : undefined"
         @pointerdown="start(index, $event)"
         @keydown="onThumbKeydown(index, $event)"
         @focus="focusedThumb = index"
@@ -274,5 +315,12 @@ const bubbleText = computed(() => (labelFormatter
         :style="bubbleStyle"
       >{{ bubbleText }}</span>
     </div>
+    <p
+      v-if="message"
+      :id="messageId"
+      class="ud-input__message"
+    >
+      {{ message }}
+    </p>
   </div>
 </template>

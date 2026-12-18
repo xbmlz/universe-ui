@@ -14,3 +14,10 @@ docs/.output
 .claude/
 .codegraph/
 .workbuddy/
+
+# Test coverage output
+coverage/
+
+# Playwright artifacts
+test-results/
+playwright-report/

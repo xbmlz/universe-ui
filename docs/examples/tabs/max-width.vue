@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { Tab, Tabs, Tooltip } from '@universe-ui/vue'
+import { Tab, Tabs } from '@universe-ui/vue'
 
 const limited = ref('a')
 const stretched = ref('a')
@@ -13,9 +13,7 @@ const longTitle = 'This is a long tab title to show how the label is clipped'
     <div class="tabs-maxwidth__row">
       <span class="tabs-maxwidth__label">限制最大宽度 240px（推荐）</span>
       <Tabs v-model="limited" variant="card" overflow="none">
-        <Tab value="a">
-          <Tooltip only-overflow :content="longTitle">{{ longTitle }}</Tooltip>
-        </Tab>
+        <Tab value="a">{{ longTitle }}</Tab>
         <Tab value="b">This is a tab</Tab>
         <Tab value="c">Tab</Tab>
         <Tab value="d">Tab</Tab>
@@ -65,7 +63,7 @@ const longTitle = 'This is a long tab title to show how the label is clipped'
   padding: 28px 16px;
   border: 1px solid var(--ud-color-border-card);
   border-top: 0;
-  background: var(--ud-color-bg-white);
+  background: var(--ud-color-bg-surface);
   color: var(--ud-color-text);
   font-size: var(--ud-font-size-body);
   line-height: var(--ud-line-body);

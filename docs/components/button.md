@@ -202,7 +202,7 @@ description: 触发操作、提交表单或打开链接的基础按钮。
 | `placement` | 菜单弹出位置 | `DropdownPlacement` | `bottom-end` |
 | `menuWidth` | 菜单宽度 | `number \| string` | - |
 | `block` | 是否占满容器宽度，主按钮拉伸、下拉按钮宽度不变 | `boolean` | `false` |
-| `ariaLabel` | 展开按钮的无障碍标签 | `string` | `'更多操作'` |
+| `ariaLabel` | 展开按钮的无障碍标签 | `string` | `'More actions'` |
 
 ### SplitButton Events
 
@@ -225,7 +225,7 @@ description: 触发操作、提交表单或打开链接的基础按钮。
 | `menuWidth` | 菜单宽度 | `number \| string` | - |
 | `block` | 是否占满容器宽度 | `boolean` | `false` |
 | `open` | 菜单是否展开，支持 `v-model:open` | `boolean` | `false` |
-| `ariaLabel` | 菜单触发按钮的无障碍标签 | `string` | `'更多操作'` |
+| `ariaLabel` | 菜单触发按钮的无障碍标签 | `string` | `'More actions'` |
 
 ### MenuButton Events
 

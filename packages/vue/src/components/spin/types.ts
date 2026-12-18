@@ -1,4 +1,4 @@
-export type SpinSize = 'sm' | 'md' | 'lg'
+export type SpinSize = 'md' | 'lg'
 
 export type SpinColor = 'brand' | 'white' | 'grey'
 

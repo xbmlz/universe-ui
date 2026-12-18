@@ -2,6 +2,7 @@
 import type { ToastAction, ToastType } from './types'
 import { Attention, CheckOne, Close, CloseOne, Info } from '@icon-park/vue-next'
 import { computed } from 'vue'
+import { useLocale } from '../../config'
 import ParkIcon from '../../internal/park-icon.vue'
 import Spin from '../spin/Spin.vue'
 
@@ -18,6 +19,7 @@ const {
 }>()
 
 const emit = defineEmits<{ close: [] }>()
+const locale = useLocale()
 
 const ICONS = {
   info: Info,
@@ -75,7 +77,7 @@ const icon = computed(() => (type === 'loading'
       v-if="closable"
       type="button"
       class="ud-toast__close"
-      aria-label="关闭"
+      :aria-label="locale.common.close"
       @click="emit('close')"
     >
       <ParkIcon :icon="Close" />

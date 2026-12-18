@@ -54,3 +54,14 @@ Switch 用于立即生效的布尔状态切换，例如开启通知或启用某�
 | `size` | 尺寸 | `sm \| md` | `md` |
 | `disabled` | 是否禁用 | `boolean` | `false` |
 | `loading` | 是否显示加载状态 | `boolean` | `false` |
+| `readonly` | 是否只读，点击不改变状态但保持可聚焦 | `boolean` | `false` |
+| `required` | 是否必填，在标签前显示星号 | `boolean` | `false` |
+| `error` | 是否处于错误态 | `boolean` | `false` |
+| `label` | 字段标签 | `string` | - |
+| `message` | 辅助或错误文案 | `string` | - |
+
+### Switch Events
+
+| 事件 | 说明 | 参数 |
+| --- | --- | --- |
+| `change` | 用户切换开关后触发 | `(value: boolean)` |

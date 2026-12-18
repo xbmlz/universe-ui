@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import type { UploadFile, UploadHandlers, UploadListType, UploadSize } from './types'
-import { Close, FileExcel, FileJpg, FileMusic, FilePdf, FilePpt, FileText, FileWord, FileZip } from '@icon-park/vue-next'
+import { Close, FileExcel, FileJpg, FileMusic, FilePdf, FilePpt, FileText, FileWord, FileZip, Plus } from '@icon-park/vue-next'
 import { computed, onBeforeUnmount, shallowRef, useTemplateRef } from 'vue'
+import { useComponentDensity, useComponentSize, useLocale } from '../../config'
 import ParkIcon from '../../internal/park-icon.vue'
 import { ImageViewer } from '../imageviewer'
 import { formatSize, matchesAccept } from './format'
@@ -19,7 +20,7 @@ const {
   maxCount,
   maxSize,
   listType = 'text',
-  size = 'normal',
+  size,
   action,
   headers,
   withCredentials = false,
@@ -33,10 +34,13 @@ const {
   showFileIcon = false,
   tip,
   fieldName = 'file',
-  placeholder = '点击或拖拽文件到这里上传',
-  buttonText = '选择文件',
+  placeholder,
+  buttonText,
   label,
-  emptyText = '还没有文件',
+  required = false,
+  error = false,
+  message,
+  emptyText,
 } = defineProps<{
   accept?: string
   multiple?: boolean
@@ -65,10 +69,33 @@ const {
   placeholder?: string
   buttonText?: string
   label?: string
+  required?: boolean
+  error?: boolean
+  message?: string
   emptyText?: string
 }>()
 
 const emit = defineEmits<{ preview: [file: UploadFile] }>()
+const locale = useLocale()
+// `normal` / `small` are deprecated aliases; the size scale itself is shared.
+const componentSize = useComponentSize('Upload', {
+  local: () => {
+    if (size === 'small')
+      return 'sm'
+    if (size === 'normal')
+      return 'md'
+    return size
+  },
+  fallback: 'md',
+})
+// Density still controls the row when no explicit size is set (docs/guide/config.md).
+const density = useComponentDensity('Upload', { fallback: 'default' })
+const resolvedSize = computed(() => (size == null && density.value === 'compact'
+  ? 'sm'
+  : componentSize.value))
+const resolvedPlaceholder = computed(() => placeholder ?? locale.value.upload.placeholder)
+const resolvedButtonText = computed(() => buttonText ?? locale.value.upload.button)
+const resolvedEmptyText = computed(() => emptyText ?? locale.value.upload.empty)
 
 const files = defineModel<UploadFile[]>({
   default: () => [],
@@ -175,9 +202,9 @@ function upload(file: UploadFile) {
     if (request.status >= 200 && request.status < 300)
       handlers.onSuccess(responseUrl?.(request.responseText))
     else
-      handlers.onError(`上传失败（${request.status}）`)
+      handlers.onError(`Upload failed (${request.status})`)
   }
-  request.onerror = () => handlers.onError('网络错误')
+  request.onerror = () => handlers.onError(locale.value.upload.networkError)
   request.send(form)
 }
 
@@ -209,7 +236,7 @@ function addFiles(list: File[]) {
       next.push({
         ...entry,
         status: 'error',
-        error: `文件大于 ${formatSize(maxSize)}`,
+        error: `File exceeds ${formatSize(maxSize)}`,
       })
       continue
     }
@@ -320,7 +347,8 @@ onBeforeUnmount(() => {
     :class="{
       'ud-upload--disabled': disabled,
       'ud-upload--full': full,
-      'ud-upload--small': size === 'small',
+      'ud-upload--sm': resolvedSize === 'sm',
+      'ud-upload--error': error,
       'ud-upload--actions-hover': actionsOnHover,
     }"
     @dragover.prevent="onRootDragOver"
@@ -330,9 +358,15 @@ onBeforeUnmount(() => {
     <label
       v-if="label"
       class="ud-input__label"
-    >{{ label }}</label>
+    >
+      <span
+        v-if="required"
+        class="ud-input__required"
+        aria-hidden="true"
+      >*</span>{{ label }}
+    </label>
     <div
-      v-if="drag && (drag !== 'hidden' || dragging)"
+      v-if="drag && (drag !== 'hidden' || dragging) && listType !== 'picture'"
       class="ud-upload__drop"
       :class="{ 'is-dragging': dragging, 'is-disabled': !canSelect }"
       role="button"
@@ -344,20 +378,20 @@ onBeforeUnmount(() => {
       @dragleave="onDragLeave"
       @drop.prevent="onDrop"
     >
-      <span class="ud-upload__drop-text">{{ full ? '已达上传数量上限' : placeholder }}</span>
+      <span class="ud-upload__drop-text">{{ full ? locale.upload.limitReached : resolvedPlaceholder }}</span>
       <span
         v-if="tip"
         class="ud-upload__drop-hint"
       >{{ tip }}</span>
     </div>
     <button
-      v-else
+      v-else-if="listType !== 'picture'"
       type="button"
       class="ud-upload__button"
       :disabled="!canSelect"
       @click="pick"
     >
-      {{ buttonText }}
+      {{ resolvedButtonText }}
     </button>
     <input
       ref="input"
@@ -369,13 +403,13 @@ onBeforeUnmount(() => {
       @change="onChange"
     >
     <p
-      v-if="tip && !drag"
+      v-if="tip && (!drag || listType === 'picture')"
       class="ud-upload__tip"
     >
       {{ tip }}
     </p>
     <div
-      v-if="files.length"
+      v-if="files.length || listType === 'picture'"
       class="ud-upload__list"
       :class="`ud-upload__list--${listType}`"
     >
@@ -444,30 +478,45 @@ onBeforeUnmount(() => {
           class="ud-upload__retry"
           @click.stop="retry(file.uid)"
         >
-          重试
+          Retry
         </button>
         <button
           type="button"
           class="ud-upload__remove"
-          :aria-label="`删除${file.name}`"
+          :aria-label="locale.upload.remove(file.name)"
           @click.stop="remove(file.uid)"
         >
           <ParkIcon :icon="Close" />
         </button>
       </div>
+      <button
+        v-if="listType === 'picture' && canSelect"
+        type="button"
+        class="ud-upload__tile"
+        :aria-label="resolvedButtonText"
+        @click.stop="pick"
+      >
+        <ParkIcon :icon="Plus" />
+      </button>
     </div>
     <p
-      v-else-if="!drag"
+      v-else-if="!drag && listType !== 'picture'"
       class="ud-upload__empty"
     >
-      {{ emptyText }}
+      {{ resolvedEmptyText }}
     </p>
     <ImageViewer
       v-if="canPreviewImage"
       v-model="viewerOpen"
       v-model:index="viewerIndex"
       :images="pictureFiles"
-      label="附件图片预览"
+      label="Attachment preview"
     />
+    <p
+      v-if="message"
+      class="ud-input__message"
+    >
+      {{ message }}
+    </p>
   </div>
 </template>

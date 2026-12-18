@@ -11,8 +11,13 @@
 
   position: fixed;
   box-sizing: border-box;
-  /* Specified width 280, max 420. */
-  width: 280px;
+  /*
+   * Specified: width follows content, recommended 280, max 420, max height 480.
+   * The recommended width is the default floor so short copy keeps the designed
+   * card width; longer content can grow up to the 420 cap.
+   */
+  width: fit-content;
+  min-width: min(280px, calc(100vw - 32px));
   max-width: min(420px, calc(100vw - 32px));
   color: var(--ud-color-text);
   font-family: var(--ud-font-family);
@@ -31,11 +36,11 @@
   position: relative;
   z-index: 1;
   overflow: hidden;
-  border: 1px solid var(--ud-color-border-card);
+  border: var(--ud-border-width) solid var(--ud-color-border-card);
   /* Corner inset on the title figure is about 6.5px at 2×, so the small radius. */
   border-radius: var(--ud-radius-s);
   /* The colour figure names the fill token/bg/float. The sampled fill is white. */
-  background: var(--ud-color-bg-white);
+  background: var(--ud-color-bg-surface);
   box-shadow: var(--ud-shadow-down-s4);
 }
 
@@ -124,7 +129,7 @@
 .ud-popover--divided .ud-popover__footer {
   margin: 12px calc(var(--ud-popover-pad-inline) * -1) calc(var(--ud-popover-pad-block) * -1);
   padding: 12px var(--ud-popover-pad-inline) var(--ud-popover-pad-block);
-  border-top: 1px solid var(--ud-color-border-card);
+  border-top: var(--ud-border-width) solid var(--ud-color-border-card);
 }
 
 .ud-popover__arrow {
@@ -133,8 +138,8 @@
   /* 12×6 triangle: a square of 12/√2, rotated, with its centre on the card edge. */
   width: 8.485px;
   height: 8.485px;
-  background: var(--ud-color-bg-white);
-  border: 1px solid var(--ud-color-border-card);
+  background: var(--ud-color-bg-surface);
+  border: var(--ud-border-width) solid var(--ud-color-border-card);
   transform: rotate(45deg);
   z-index: 0;
 }

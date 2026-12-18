@@ -4,6 +4,7 @@ import type { SelectOption } from './types'
 import { Check, Close, CloseOne, Down, Up } from '@icon-park/vue-next'
 import { useEventListener } from '@vueuse/core'
 import { computed, inject, nextTick, onMounted, shallowRef, useId, useTemplateRef } from 'vue'
+import { useComponentSize, useLocale } from '../../config'
 import ParkIcon from '../../internal/park-icon.vue'
 import { nextLayerZ } from '../dialog/scroll-lock'
 import { INPUT_GROUP } from '../input/context'
@@ -13,7 +14,7 @@ import { filterOptions, firstEnabledIndex, matchParts } from './options'
 
 const {
   options,
-  size = 'md',
+  size,
   multiple = false,
   disabled = false,
   readonly = false,
@@ -24,10 +25,10 @@ const {
   loading = false,
   maxTagCount,
   label,
-  placeholder = '请选择',
+  placeholder,
   message,
-  emptyText = '无选项',
-  noResultText = '无搜索结果',
+  emptyText,
+  noResultText,
   optionLines = 1,
   variant = 'default',
 } = defineProps<{
@@ -51,10 +52,27 @@ const {
   variant?: 'default' | 'underline' | 'borderless'
 }>()
 
+const emit = defineEmits<{
+  /** A user interaction changed the value (not a programmatic model write). */
+  change: [value: string | string[] | null]
+  /** The value was emptied through the clear button. */
+  clear: []
+  /** The dropdown opened or closed. */
+  visibleChange: [open: boolean]
+}>()
+
 const model = defineModel<string | string[] | null>({ default: null })
 
 const group = inject(INPUT_GROUP, undefined)
-const resolvedSize = computed(() => group?.size.value ?? size)
+const locale = useLocale()
+const resolvedPlaceholder = computed(() => placeholder ?? locale.value.select.placeholder)
+const resolvedEmptyText = computed(() => emptyText ?? locale.value.select.empty)
+const resolvedNoResultText = computed(() => noResultText ?? locale.value.select.noResults)
+const resolvedSize = useComponentSize('Select', {
+  local: () => size,
+  context: group?.size,
+  fallback: 'md',
+})
 const resolvedDisabled = computed(() => disabled || (group?.disabled.value ?? false))
 const resolvedReadonly = computed(() => readonly || (group?.readonly.value ?? false))
 const resolvedError = computed(() => error || (group?.error.value ?? false))
@@ -109,7 +127,7 @@ const searchPlaceholder = computed(() => {
     return ''
   if (!multiple && hasValue.value && !query.value)
     return singleLabel.value
-  return placeholder
+  return resolvedPlaceholder.value
 })
 
 function isSelected(value: string) {
@@ -129,9 +147,9 @@ function place() {
   const rect = (field ?? root).getBoundingClientRect()
   // The menu is outside the select, so it no longer inherits the trigger's font.
   const font = getComputedStyle(root.querySelector('.ud-select__trigger') ?? root)
-  // Same 4px gap as --ud-select-menu-gap. The menu is at least 120px, matching --ud-select-menu-min-width.
+  // Same 4px gap as --ud-select-menu-gap. The menu follows the trigger width within the specified 120–420px range.
   const gap = 4
-  const width = Math.max(rect.width, 120)
+  const width = Math.min(Math.max(rect.width, 120), 420)
   const height = menu.offsetHeight
   const spaceBelow = window.innerHeight - rect.bottom
   const spaceAbove = rect.top
@@ -159,6 +177,7 @@ function openMenu() {
     return
   layer = nextLayerZ()
   open.value = true
+  emit('visibleChange', true)
   activeIndex.value = firstEnabled()
   nextTick(() => {
     place()
@@ -168,7 +187,10 @@ function openMenu() {
 }
 
 function closeMenu() {
+  if (!open.value)
+    return
   open.value = false
+  emit('visibleChange', false)
   query.value = ''
 }
 
@@ -194,12 +216,17 @@ function choose(option: SelectOption) {
     const current = Array.isArray(model.value)
       ? model.value
       : []
-    model.value = current.includes(option.value)
+    const next = current.includes(option.value)
       ? current.filter(value => value !== option.value)
       : [...current, option.value]
+    model.value = next
+    emit('change', next)
     return
   }
   model.value = option.value
+  // defineModel only reflects the new value after the parent re-renders, so the
+  // event must carry the value computed here rather than reading model.value.
+  emit('change', option.value)
   closeMenu()
 }
 
@@ -210,16 +237,21 @@ function remove(value: string, event: MouseEvent) {
   const current = Array.isArray(model.value)
     ? model.value
     : []
-  model.value = current.filter(item => item !== value)
+  const next = current.filter(item => item !== value)
+  model.value = next
+  emit('change', next)
 }
 
 function clear(event: MouseEvent) {
   event.stopPropagation()
   query.value = ''
-  model.value = multiple
+  const next = multiple
     ? []
     : null
+  model.value = next
   activeIndex.value = firstEnabled()
+  emit('change', next)
+  emit('clear')
 }
 
 function onSearch(event: Event) {
@@ -368,7 +400,7 @@ defineExpose({ focus })
                 v-if="!resolvedDisabled && !resolvedReadonly"
                 type="button"
                 class="ud-select__tag-remove"
-                :aria-label="`移除${option.label}`"
+                :aria-label="locale.select.remove(option.label)"
                 @click="remove(option.value, $event)"
               >
                 <ParkIcon :icon="Close" />
@@ -404,7 +436,7 @@ defineExpose({ focus })
           <span
             v-else-if="!(multiple && hasValue)"
             class="ud-select__single"
-          >{{ hasValue ? singleLabel : placeholder }}</span>
+          >{{ hasValue ? singleLabel : resolvedPlaceholder }}</span>
         </span>
         <span class="ud-select__suffix">
           <slot name="suffix" />
@@ -412,7 +444,7 @@ defineExpose({ focus })
             v-if="showClear"
             type="button"
             class="ud-select__clear"
-            aria-label="清除"
+            :aria-label="locale.common.clear"
             @click="clear"
           >
             <ParkIcon
@@ -450,7 +482,7 @@ defineExpose({ focus })
               v-else-if="!filteredOptions.length"
               class="ud-select__empty"
             >
-              {{ query ? noResultText : emptyText }}
+              {{ query ? resolvedNoResultText : resolvedEmptyText }}
             </div>
             <template v-else>
               <button

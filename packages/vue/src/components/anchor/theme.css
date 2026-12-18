@@ -1,8 +1,8 @@
 /*
  * Specified in anchor.md: 14px titles, a 200px column (never wider than 400px), a
- * 24px minimum distance to other elements, a selected locator line, and a scrolling
- * list that sticks to the viewport. Row gaps and the locator's 3px width are
- * inferred from the navigation menu figure.
+ * 24px minimum distance to other elements, a locator track with a selected brand
+ * segment, and a scrolling list that sticks to the viewport. Row gaps and the
+ * locator's 3px width are inferred from the navigation menu figure.
  */
 .ud-anchor {
   --ud-anchor-width: 200px;
@@ -11,6 +11,7 @@
   --ud-anchor-row-gap: 8px;
   --ud-anchor-indent: 16px;
   --ud-anchor-locator: 3px;
+  --ud-anchor-text-gap: 20px;
 
   box-sizing: border-box;
   width: var(--ud-anchor-width);
@@ -29,8 +30,8 @@
   overflow-y: auto;
 }
 
-.ud-anchor__list,
-.ud-anchor__sublist {
+.ud-anchor .ud-anchor__list,
+.ud-anchor .ud-anchor__sublist {
   display: flex;
   flex-direction: column;
   gap: var(--ud-anchor-row-gap);
@@ -39,16 +40,39 @@
   list-style: none;
 }
 
+.ud-anchor .ud-anchor__group {
+  display: block;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ud-anchor--marker .ud-anchor__list {
+  position: relative;
+}
+
+/* The full track sits behind the rows; the active row paints its brand segment over it. */
+.ud-anchor--marker .ud-anchor__list::before {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: var(--ud-anchor-locator);
+  border-radius: var(--ud-radius-xs);
+  background: var(--ud-color-border-card);
+  content: '';
+}
+
 .ud-anchor__link {
   position: relative;
   display: block;
   width: 100%;
-  padding: 4px 8px;
+  padding: 4px 8px 4px 0;
   overflow: hidden;
   border: 0;
   border-radius: var(--ud-radius-xs);
   background: transparent;
-  color: inherit;
+  color: var(--ud-color-text-secondary);
   font: inherit;
   text-align: left;
   text-overflow: ellipsis;
@@ -56,16 +80,20 @@
   cursor: pointer;
 }
 
+.ud-anchor--marker .ud-anchor__link {
+  padding-left: var(--ud-anchor-text-gap);
+}
+
+/* Hover only recolours the label; no background wash. */
 .ud-anchor__link:hover {
-  background: var(--ud-color-bg-1);
+  color: var(--ud-color-brand-text);
 }
 
 .ud-anchor__link.is-active {
   color: var(--ud-color-brand-text);
-  font-weight: var(--ud-font-weight-medium);
 }
 
-/* The locator sits on the left edge of the active row. */
+/* The brand segment covers the active row of the locator track. */
 .ud-anchor--marker .ud-anchor__link.is-active::before {
   position: absolute;
   top: 0;
@@ -78,10 +106,14 @@
 }
 
 .ud-anchor__link--sub {
-  padding-left: calc(8px + var(--ud-anchor-indent) * var(--ud-anchor-depth));
+  padding-left: calc(var(--ud-anchor-indent) * var(--ud-anchor-depth));
   color: var(--ud-color-text-secondary);
   font-size: var(--ud-font-size-body-sm);
   line-height: var(--ud-line-body-sm);
+}
+
+.ud-anchor--marker .ud-anchor__link--sub {
+  padding-left: calc(var(--ud-anchor-text-gap) + var(--ud-anchor-indent) * var(--ud-anchor-depth));
 }
 
 .ud-anchor__link--sub.is-active {

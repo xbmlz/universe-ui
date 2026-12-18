@@ -1,0 +1,13 @@
+:root {
+  /* Transition timings used by overlays, panels and controls. */
+  --ud-motion-duration-fast: 150ms;
+  --ud-motion-duration-base: 200ms;
+  --ud-motion-duration-slow: 300ms;
+  --ud-motion-duration-slower: 250ms;
+
+  --ud-motion-ease-default: ease;
+  --ud-motion-ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --ud-motion-ease-out: ease-out;
+  --ud-motion-ease-in-out: ease-in-out;
+  --ud-motion-ease-linear: linear;
+}

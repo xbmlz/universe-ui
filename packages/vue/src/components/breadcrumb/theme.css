@@ -99,9 +99,9 @@
   max-width: calc(100vw - 32px);
   /* Measured outer height is 34px. With the 1px border, 5px of vertical padding leaves the 22px line. Side padding is specified 12px. */
   padding: 5px 12px;
-  border: 1px solid var(--ud-color-border-card);
+  border: var(--ud-border-width) solid var(--ud-color-border-card);
   border-radius: var(--ud-radius-s);
-  background: var(--ud-color-bg-white);
+  background: var(--ud-color-bg-surface);
   color: var(--ud-color-text);
   font-family: var(--ud-font-family);
   font-size: var(--ud-font-size-body);
@@ -112,7 +112,7 @@
 
 .ud-breadcrumb-enter-active,
 .ud-breadcrumb-leave-active {
-  transition: opacity 0.15s ease-out;
+  transition: opacity var(--ud-motion-duration-fast) var(--ud-motion-ease-out);
 }
 
 .ud-breadcrumb-enter-from,

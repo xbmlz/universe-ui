@@ -87,7 +87,7 @@ function onDragEnd(event: DragEvent) {
     :style="style"
     :role="clickable ? 'button' : undefined"
     :tabindex="clickable ? 0 : undefined"
-    :aria-pressed="clickable ? selected : undefined"
+    :aria-pressed="selected ? true : (clickable ? false : undefined)"
     :draggable="draggable || undefined"
     @click="onClick"
     @dragstart="onDragStart"
@@ -105,30 +105,32 @@ function onDragEnd(event: DragEvent) {
       v-if="$slots.header || title || $slots.title || subtitle || $slots.subtitle || $slots.extra"
       class="ud-card__header"
     >
-      <div class="ud-card__titles">
-        <div
-          v-if="title || $slots.title"
-          class="ud-card__title"
-        >
-          <slot name="title">
-            {{ title }}
-          </slot>
+      <slot name="header">
+        <div class="ud-card__titles">
+          <div
+            v-if="title || $slots.title"
+            class="ud-card__title"
+          >
+            <slot name="title">
+              {{ title }}
+            </slot>
+          </div>
+          <div
+            v-if="subtitle || $slots.subtitle"
+            class="ud-card__subtitle"
+          >
+            <slot name="subtitle">
+              {{ subtitle }}
+            </slot>
+          </div>
         </div>
         <div
-          v-if="subtitle || $slots.subtitle"
-          class="ud-card__subtitle"
+          v-if="$slots.extra"
+          class="ud-card__extra"
         >
-          <slot name="subtitle">
-            {{ subtitle }}
-          </slot>
+          <slot name="extra" />
         </div>
-      </div>
-      <div
-        v-if="$slots.extra"
-        class="ud-card__extra"
-      >
-        <slot name="extra" />
-      </div>
+      </slot>
     </header>
     <div class="ud-card__body">
       <slot />

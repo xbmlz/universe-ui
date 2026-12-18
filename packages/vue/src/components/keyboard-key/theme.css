@@ -1,0 +1,50 @@
+.ud-keyboard-key {
+  --ud-keyboard-key-height: var(--ud-control-height-xs);
+  --ud-keyboard-key-min-width: 24px;
+  --ud-keyboard-key-padding: 6px;
+  --ud-keyboard-key-font-size: var(--ud-font-size-caption);
+
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ud-space-1);
+  vertical-align: middle;
+  color: var(--ud-color-text-secondary);
+  font-family: var(--ud-font-family);
+  font-size: var(--ud-keyboard-key-font-size);
+  font-weight: var(--ud-font-weight-regular);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.ud-keyboard-key--sm {
+  --ud-keyboard-key-height: 20px;
+  --ud-keyboard-key-min-width: 20px;
+  --ud-keyboard-key-padding: 4px;
+  --ud-keyboard-key-font-size: var(--ud-font-size-label);
+}
+
+.ud-keyboard-key__cap {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--ud-keyboard-key-min-width);
+  height: var(--ud-keyboard-key-height);
+  padding: 0 var(--ud-keyboard-key-padding);
+  border: var(--ud-border-width) solid var(--ud-color-border);
+  border-bottom-color: var(--ud-color-border-strong);
+  border-radius: var(--ud-radius-xs);
+  background: var(--ud-color-bg-surface);
+  box-shadow: 0 1px 0 var(--ud-color-border-card);
+  color: var(--ud-color-text);
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: var(--ud-font-weight-medium);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.ud-keyboard-key__separator {
+  color: var(--ud-color-text-placeholder);
+  font-size: 0.9em;
+}

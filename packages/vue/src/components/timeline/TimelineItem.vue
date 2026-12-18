@@ -42,6 +42,9 @@ const badge = computed(() => {
     return status
   return 'dot'
 })
+// timeline.md: a 次要节点 is a lighter dot on a continuous rail, so it keeps the
+// 8px dot but drops the brand fill that process / finish use.
+const secondary = computed(() => status === 'secondary')
 </script>
 
 <template>

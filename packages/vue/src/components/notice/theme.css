@@ -116,6 +116,11 @@
   flex-basis: 100%;
 }
 
+/* Specified (notice.md:158): wrapped text also moves the actions onto their own line. */
+.ud-notice--wrapped .ud-notice__actions {
+  flex-basis: 100%;
+}
+
 /* Measured: actions that follow the text sit 16 after it. */
 .ud-notice--follow .ud-notice__body {
   justify-content: flex-start;

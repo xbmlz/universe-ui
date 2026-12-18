@@ -1,0 +1,30 @@
+.ud-swap {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ud-radius-xs);
+  background: transparent;
+  color: var(--ud-color-text);
+  font-family: var(--ud-font-family);
+  font: inherit;
+  line-height: var(--ud-line-body);
+  cursor: pointer;
+  outline: none;
+}
+
+.ud-swap:focus-visible {
+  outline: 2px solid var(--ud-color-focus-ring);
+  outline-offset: var(--ud-space-1);
+}
+
+.ud-swap--static {
+  cursor: default;
+}
+
+.ud-swap--disabled {
+  color: var(--ud-color-text-disabled);
+  cursor: not-allowed;
+}

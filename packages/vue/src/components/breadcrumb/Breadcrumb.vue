@@ -2,6 +2,7 @@
 import type { BreadcrumbItem } from './types'
 import { Right } from '@icon-park/vue-next'
 import { computed, nextTick, onBeforeUnmount, onMounted, shallowRef, useId, useTemplateRef, watch } from 'vue'
+import { useLocale } from '../../config'
 import ParkIcon from '../../internal/park-icon.vue'
 import { nextLayerZ } from '../dialog/scroll-lock'
 import Tooltip from '../tooltip/Tooltip.vue'
@@ -15,6 +16,7 @@ const emit = defineEmits<{
   select: [index: number]
 }>()
 
+const locale = useLocale()
 const rootRef = useTemplateRef<HTMLElement>('root')
 const trayId = useId()
 const hiddenCount = shallowRef(0)
@@ -108,7 +110,7 @@ onBeforeUnmount(() => {
   <nav
     ref="root"
     class="ud-breadcrumb"
-    aria-label="面包屑"
+    :aria-label="locale.breadcrumb.label"
   >
     <ol class="ud-breadcrumb__list">
       <template
@@ -122,7 +124,7 @@ onBeforeUnmount(() => {
           <button
             type="button"
             class="ud-breadcrumb__more"
-            aria-label="展开隐藏层级"
+            :aria-label="locale.breadcrumb.showHidden"
             @pointerenter="showTray"
             @pointerleave="hideTray"
           >

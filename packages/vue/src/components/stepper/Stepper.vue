@@ -2,6 +2,7 @@
 import type { StepperSize } from './types'
 import { Minus, Plus } from '@icon-park/vue-next'
 import { computed, onBeforeUnmount, shallowRef, useId, useTemplateRef, watch } from 'vue'
+import { useComponentSize, useLocale } from '../../config'
 import ParkIcon from '../../internal/park-icon.vue'
 
 /*
@@ -15,7 +16,7 @@ const {
   min = 0,
   max,
   step = 1,
-  size = 'md',
+  size,
   disabled = false,
   readonly = false,
   error = false,
@@ -37,7 +38,18 @@ const {
   width?: number | string
 }>()
 
+const emit = defineEmits<{
+  /** A user stepped or typed a new number. */
+  change: [value: number | null]
+}>()
+
 const model = defineModel<number | null>({ default: null })
+
+const locale = useLocale()
+const resolvedSize = useComponentSize('Stepper', {
+  local: () => size,
+  fallback: 'md',
+})
 
 const inputId = useId()
 const fieldRef = useTemplateRef<HTMLInputElement>('field')
@@ -76,6 +88,7 @@ function setValue(value: number) {
   const next = clamp(value)
   model.value = next
   text.value = String(next)
+  emit('change', next)
 }
 
 function stepBy(direction: 1 | -1) {
@@ -112,7 +125,9 @@ function repeatStep(direction: 1 | -1) {
 }
 
 function beginRepeat(direction: 1 | -1) {
-  repeatTimer = window.setInterval(repeatStep, 800, direction)
+  repeatStep(direction)
+  if (pressing.value === direction)
+    repeatTimer = window.setInterval(repeatStep, 800, direction)
 }
 
 function startRepeat(direction: 1 | -1, event: PointerEvent) {
@@ -137,9 +152,11 @@ function onInput(event: Event) {
   if (digits !== field.value)
     field.value = digits
   text.value = digits
-  model.value = digits === ''
+  const next = digits === ''
     ? null
     : Number(digits)
+  model.value = next
+  emit('change', next)
 }
 
 function onBlur() {
@@ -166,7 +183,7 @@ function onKeydown(event: KeyboardEvent) {
   <div
     class="ud-stepper"
     :class="[
-      `ud-stepper--${size}`,
+      `ud-stepper--${resolvedSize}`,
       {
         'ud-stepper--disabled': disabled,
         'ud-stepper--readonly': readonly,
@@ -192,7 +209,7 @@ function onKeydown(event: KeyboardEvent) {
         type="button"
         class="ud-stepper__btn"
         :class="{ 'is-pressing': pressing === -1 }"
-        aria-label="减少"
+        :aria-label="locale.common.decrease"
         :disabled="downDisabled"
         @pointerdown="startRepeat(-1, $event)"
         @pointerup="stopRepeat"
@@ -214,7 +231,7 @@ function onKeydown(event: KeyboardEvent) {
         :aria-valuenow="model ?? undefined"
         :aria-valuemin="min"
         :aria-valuemax="max"
-        :aria-invalid="error || undefined"
+        :aria-invalid="error ? 'true' : undefined"
         @input="onInput"
         @blur="onBlur"
         @keydown="onKeydown"
@@ -223,7 +240,7 @@ function onKeydown(event: KeyboardEvent) {
         type="button"
         class="ud-stepper__btn"
         :class="{ 'is-pressing': pressing === 1 }"
-        aria-label="增加"
+        :aria-label="locale.common.increase"
         :disabled="upDisabled"
         @pointerdown="startRepeat(1, $event)"
         @pointerup="stopRepeat"

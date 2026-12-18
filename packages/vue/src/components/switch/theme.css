@@ -12,6 +12,11 @@
   --ud-switch-knob-shadow: var(--ud-shadow-down-s1);
   --ud-switch-spinner-color: var(--ud-color-text-disabled);
   --ud-switch-focus-ring: var(--ud-color-focus-ring);
+  /* The label and message rows reuse .ud-input__label / .ud-input__message. */
+  --ud-input-label-gap: 8px;
+  --ud-input-message-gap: 2px;
+  --ud-input-message-color: var(--ud-color-text-secondary);
+  --ud-input-required-color: var(--ud-color-danger);
 
   position: relative;
   display: inline-flex;
@@ -26,6 +31,21 @@
   background: var(--ud-switch-track);
   vertical-align: middle;
   cursor: pointer;
+}
+
+/* Switches keep the inline-flex box, so the field rows stack in their own column. */
+.ud-switch-field {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.ud-switch-field > .ud-switch {
+  align-self: flex-start;
+}
+
+.ud-switch--error:not(.ud-switch--checked) {
+  --ud-switch-track: var(--ud-color-danger);
 }
 
 .ud-switch--sm {
@@ -59,7 +79,7 @@
   background: var(--ud-switch-knob-bg);
   box-shadow: var(--ud-switch-knob-shadow);
   /* Motion duration is unspecified (inferred). */
-  transition: left 0.2s ease;
+  transition: left var(--ud-motion-duration-base) var(--ud-motion-ease-default);
 }
 
 .ud-switch--checked {

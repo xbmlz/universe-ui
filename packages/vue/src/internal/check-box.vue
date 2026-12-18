@@ -53,7 +53,7 @@ const {
   height: 16px;
   border: 1px solid var(--ud-color-icon-tertiary);
   border-radius: var(--ud-radius-xs);
-  background: var(--ud-color-bg-white);
+  background: var(--ud-color-bg-surface);
   color: var(--ud-color-white);
 }
 

@@ -12,7 +12,12 @@
   --ud-upload-gap: 8px;
   --ud-upload-radius: var(--ud-radius-m);
   --ud-upload-border: var(--ud-color-border);
-  --ud-upload-bg: var(--ud-color-bg-white);
+  --ud-upload-bg: var(--ud-color-bg-surface);
+  /* The label and message rows reuse .ud-input__label / .ud-input__message. */
+  --ud-input-label-gap: 8px;
+  --ud-input-message-gap: 2px;
+  --ud-input-message-color: var(--ud-color-text-secondary);
+  --ud-input-required-color: var(--ud-color-danger);
 
   display: flex;
   flex-direction: column;
@@ -21,6 +26,15 @@
   font-family: var(--ud-font-family);
   font-size: var(--ud-font-size-body);
   line-height: var(--ud-line-body);
+}
+
+/* Error is unspecified by upload.md; reuse the Input error colour. */
+.ud-upload--error {
+  --ud-upload-border: var(--ud-color-danger);
+}
+
+.ud-upload--error .ud-input__message {
+  --ud-input-message-color: var(--ud-color-danger);
 }
 
 .ud-upload__drop {
@@ -35,7 +49,7 @@
   max-width: 100%;
   min-height: var(--ud-upload-drop-height);
   padding: 24px var(--ud-upload-drop-padding);
-  border: 1px dashed var(--ud-upload-border);
+  border: var(--ud-border-width) dashed var(--ud-upload-border);
   border-radius: var(--ud-upload-radius);
   background: var(--ud-color-bg-2);
   text-align: center;
@@ -74,9 +88,9 @@
   align-self: flex-start;
   height: 32px;
   padding: 0 12px;
-  border: 1px solid var(--ud-color-border);
+  border: var(--ud-border-width) solid var(--ud-color-border);
   border-radius: var(--ud-radius-s);
-  background: var(--ud-color-bg-white);
+  background: var(--ud-color-bg-surface);
   color: inherit;
   font: inherit;
   cursor: pointer;
@@ -122,7 +136,7 @@
   gap: 12px;
   min-height: var(--ud-upload-row);
   padding: 8px 12px;
-  border: 1px solid var(--ud-color-border-card);
+  border: var(--ud-border-width) solid var(--ud-color-border-card);
   border-radius: var(--ud-upload-radius);
   background: var(--ud-upload-bg);
 }
@@ -138,7 +152,7 @@
   font-size: 20px;
 }
 
-.ud-upload--small .ud-upload__file {
+.ud-upload--sm .ud-upload__file {
   --ud-upload-row: 40px;
   padding-block: 4px;
 }
@@ -163,6 +177,29 @@
 
 .ud-upload__thumb--empty {
   background: var(--ud-color-bg-1);
+}
+
+.ud-upload__tile {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--ud-upload-thumb);
+  height: var(--ud-upload-thumb);
+  padding: 0;
+  border: var(--ud-border-width) dashed var(--ud-upload-border);
+  border-radius: var(--ud-radius-s);
+  background: var(--ud-color-bg-2);
+  color: var(--ud-color-icon-secondary);
+  font-size: 24px;
+  line-height: 0;
+  cursor: pointer;
+}
+
+.ud-upload__tile:hover {
+  border-color: var(--ud-color-brand);
+  color: var(--ud-color-brand-text);
 }
 
 .ud-upload__info {
@@ -222,7 +259,7 @@
   height: 100%;
   border-radius: inherit;
   background: var(--ud-color-brand);
-  transition: width 0.2s ease;
+  transition: width var(--ud-motion-duration-base) var(--ud-motion-ease-default);
 }
 
 .ud-upload__retry {

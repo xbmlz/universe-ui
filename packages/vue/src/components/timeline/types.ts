@@ -8,6 +8,7 @@ export type TimelineStatus
   = | 'wait'
     | 'process'
     | 'finish'
+    | 'secondary'
     | 'success'
     | 'warning'
     | 'error'

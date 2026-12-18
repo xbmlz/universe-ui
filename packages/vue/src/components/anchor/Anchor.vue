@@ -2,6 +2,7 @@
 import type { AnchorItem } from './types'
 import { useEventListener } from '@vueuse/core'
 import { computed, onBeforeUnmount, onMounted, shallowRef } from 'vue'
+import { useLocale } from '../../config'
 
 /*
  * Specified in anchor.md: titles are 14px, the column is 200px wide and never wider
@@ -30,8 +31,14 @@ const {
 }>()
 
 const emit = defineEmits<{ retry: [] }>()
+const locale = useLocale()
 
 const active = shallowRef('')
+let scrollPollTimer: ReturnType<typeof setTimeout> | undefined
+let scrollWatchdogTimer: ReturnType<typeof setTimeout> | undefined
+let scrollTarget: number | null = null
+let scrollKey: string | null = null
+let isScrollSettling = false
 const windowTarget = shallowRef<Window | null>(null)
 onMounted(() => {
   windowTarget.value = window
@@ -66,7 +73,68 @@ function sectionTop(key: string): number | null {
   return element.getBoundingClientRect().top + window.scrollY
 }
 
+function currentScroll() {
+  const box = resolveContainer()
+  return box ? box.scrollTop : window.scrollY
+}
+
+function finishScrollSettle(keepTarget = true, updateOnMiss = true) {
+  if (!isScrollSettling)
+    return
+  const key = scrollKey
+  const reached = scrollTarget != null && Math.abs(currentScroll() - scrollTarget) <= 1
+  isScrollSettling = false
+  scrollTarget = null
+  scrollKey = null
+  clearTimeout(scrollPollTimer)
+  clearTimeout(scrollWatchdogTimer)
+  scrollPollTimer = undefined
+  scrollWatchdogTimer = undefined
+  // Landing a fraction before the section top should still leave the clicked entry
+  // active instead of flipping back to the previous one.
+  if (keepTarget && reached && key) {
+    active.value = key
+    return
+  }
+  if (updateOnMiss)
+    update()
+}
+
+function pollScrollSettle() {
+  if (!isScrollSettling)
+    return
+  if (scrollTarget != null && Math.abs(currentScroll() - scrollTarget) <= 1) {
+    finishScrollSettle()
+    return
+  }
+  scrollPollTimer = setTimeout(pollScrollSettle, 100)
+}
+
+function startScrollSettle(target: number, key: string) {
+  isScrollSettling = true
+  scrollTarget = target
+  scrollKey = key
+  clearTimeout(scrollPollTimer)
+  clearTimeout(scrollWatchdogTimer)
+  scrollPollTimer = setTimeout(pollScrollSettle, 100)
+  // If the scroll never reaches the section, keep the clicked entry instead of
+  // reverting to the section the stalled viewport still shows.
+  scrollWatchdogTimer = setTimeout(finishScrollSettle, 2000, true, false)
+}
+
+function cancelScrollSettle() {
+  if (isScrollSettling)
+    finishScrollSettle(false)
+}
+
 function update() {
+  // While a click-driven smooth scroll is running, hold the clicked target so the
+  // active segment does not jump through the sections it passes.
+  if (isScrollSettling) {
+    if (scrollTarget != null && Math.abs(currentScroll() - scrollTarget) <= 1)
+      finishScrollSettle()
+    return
+  }
   const box = resolveContainer()
   const travelled = box ? box.scrollTop : window.scrollY
   const line = travelled + offset
@@ -81,6 +149,8 @@ function update() {
 
 useEventListener(windowTarget, 'scroll', update, { capture: true, passive: true })
 useEventListener(windowTarget, 'resize', update)
+useEventListener(windowTarget, 'wheel', cancelScrollSettle, { passive: true })
+useEventListener(windowTarget, 'touchstart', cancelScrollSettle, { passive: true })
 
 onMounted(() => {
   const box = resolveContainer()
@@ -90,6 +160,8 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  clearTimeout(scrollPollTimer)
+  clearTimeout(scrollWatchdogTimer)
   const box = resolveContainer()
   if (box)
     box.removeEventListener('scroll', update)
@@ -100,18 +172,20 @@ function go(key: string) {
   if (!element)
     return
   const box = resolveContainer()
-  if (box) {
-    const containerRect = box.getBoundingClientRect()
-    const top = element.getBoundingClientRect().top - containerRect.top + box.scrollTop - offset
-    box.scrollTo({ top, behavior: 'smooth' })
-  }
-  else {
-    window.scrollTo({
-      top: element.getBoundingClientRect().top + window.scrollY - offset,
-      behavior: 'smooth',
-    })
-  }
+  const rawTop = box
+    ? element.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop - offset
+    : element.getBoundingClientRect().top + window.scrollY - offset
+  const max = box
+    ? box.scrollHeight - box.clientHeight
+    : document.documentElement.scrollHeight - window.innerHeight
+  const target = Math.min(Math.max(rawTop, 0), Math.max(max, 0))
+  isScrollSettling = true
   active.value = key
+  startScrollSettle(target, key)
+  if (box)
+    box.scrollTo({ top: target, behavior: 'smooth' })
+  else
+    window.scrollTo({ top: target, behavior: 'smooth' })
 }
 </script>
 
@@ -128,20 +202,20 @@ function go(key: string) {
         class="ud-anchor__spinner"
         aria-hidden="true"
       />
-      <span>加载中</span>
+      <span>{{ locale.anchor.loading }}</span>
     </div>
     <div
       v-else-if="failed"
       class="ud-anchor__failure"
       role="alert"
     >
-      <span>加载失败</span>
+      <span>{{ locale.anchor.failure }}</span>
       <button
         type="button"
         class="ud-anchor__retry"
         @click="emit('retry')"
       >
-        重试
+        {{ locale.anchor.retry }}
       </button>
     </div>
     <ul

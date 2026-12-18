@@ -1,0 +1,54 @@
+.ud-virtual-scroller {
+  --ud-virtual-scroller-height: 300px;
+
+  box-sizing: border-box;
+  width: 100%;
+  border: var(--ud-border-width) solid var(--ud-color-border-card);
+  border-radius: var(--ud-radius-s);
+  background: var(--ud-color-bg-surface);
+  color: var(--ud-color-text);
+  font-family: var(--ud-font-family);
+  font-size: var(--ud-font-size-body);
+  line-height: var(--ud-line-body);
+}
+
+.ud-virtual-scroller__viewport {
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--ud-virtual-scroller-height);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-radius: inherit;
+}
+
+.ud-virtual-scroller__spacer {
+  position: relative;
+  width: 100%;
+}
+
+.ud-virtual-scroller__content {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+}
+
+.ud-virtual-scroller__item {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  padding: 0 var(--ud-space-4);
+  overflow: hidden;
+}
+
+.ud-virtual-scroller__empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: var(--ud-space-5);
+  color: var(--ud-color-text-secondary);
+  font-size: var(--ud-font-size-body-sm);
+  line-height: var(--ud-line-body-sm);
+  text-align: center;
+}

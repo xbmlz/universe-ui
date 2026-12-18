@@ -60,6 +60,12 @@ Checkbox 用于选择一个或多个互相独立的选项。与 CheckboxGroup �
 | `error` | 是否显示错误状态 | `boolean` | `false` |
 | `align` | 与文本的对齐方式 | `first \| center` | `first` |
 
+### Checkbox Events
+
+| 事件 | 说明 | 参数 |
+| --- | --- | --- |
+| `change` | 用户勾选后触发；独立使用时为布尔值，在 `CheckboxGroup` 中为整组的数组 | `(value: boolean \| (string \| number)[])` |
+
 ### Checkbox Slots
 
 | 名称 | 说明 |

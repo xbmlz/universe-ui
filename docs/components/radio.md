@@ -92,6 +92,12 @@ Radio 用于从一组互斥选项中选择一个。与 RadioGroup 一起使用�
 | `variant` | 样式 | `default \| button` | `default` |
 | `size` | 按钮样式下的尺寸 | `sm \| md \| lg` | `md` |
 
+### RadioGroup Events
+
+| 事件 | 说明 | 参数 |
+| --- | --- | --- |
+| `change` | 用户点选组内某个选项后触发 | `(value: string \| number)` |
+
 ### RadioGroup Slots
 
 | 名称 | 说明 |

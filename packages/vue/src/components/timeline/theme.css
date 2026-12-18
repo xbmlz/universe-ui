@@ -116,6 +116,20 @@
   background: var(--ud-color-brand);
 }
 
+/*
+ * timeline.md lists 次要节点 as its own state on a continuous rail: it keeps the
+ * 8px dot but sits lighter than process / finish, so it uses the muted rail
+ * colour rather than the brand fill. The figure gives no colour of its own.
+ */
+.ud-timeline__item.is-secondary .ud-timeline__dot {
+  background: var(--ud-color-border-strong);
+}
+
+.ud-timeline__item.is-secondary .ud-timeline__title {
+  color: var(--ud-color-text-secondary);
+  font-weight: var(--ud-font-weight-regular);
+}
+
 .ud-timeline__item.is-success .ud-timeline__dot {
   width: var(--ud-timeline-badge);
   height: var(--ud-timeline-badge);
@@ -143,7 +157,7 @@
   height: var(--ud-timeline-badge);
   margin-top: 3px;
   border: 2px solid var(--ud-color-brand-loading);
-  background: var(--ud-color-bg-white);
+  background: var(--ud-color-bg-surface);
 }
 
 /* Custom icons follow the 16px badge size from the custom-node figure. */

@@ -1,4 +1,4 @@
-import type { TransferItem } from './types'
+import type { TransferItem, TransferRow } from './types'
 
 function matches(item: TransferItem, query: string) {
   const text = query.trim().toLowerCase()
@@ -18,6 +18,64 @@ export function availableItems(data: TransferItem[], selected: string[], query: 
 /** The right list: the chosen keys in their original order. */
 export function chosenItems(data: TransferItem[], selected: string[]): TransferItem[] {
   return data.filter(item => selected.includes(item.key))
+}
+
+/**
+ * Rows to draw on the left. Flat data keeps one row per item; a tree shows children
+ * when the node is expanded, and a search always reveals the matching paths.
+ */
+export function flattenItems(data: TransferItem[], expanded: Set<string>, query: string): TransferRow[] {
+  const text = query.trim().toLowerCase()
+  const walkAll = (nodes: TransferItem[], depth: number): TransferRow[] => nodes.flatMap((item) => {
+    const rows: TransferRow[] = [
+      { item, depth },
+    ]
+    if (item.children?.length)
+      rows.push(...walkAll(item.children, depth + 1))
+    return rows
+  })
+  const walk = (nodes: TransferItem[], depth: number): TransferRow[] => nodes.flatMap((item) => {
+    const children = item.children ?? []
+    if (!text) {
+      const rows: TransferRow[] = [
+        { item, depth },
+      ]
+      if (children.length && expanded.has(item.key))
+        rows.push(...walk(children, depth + 1))
+      return rows
+    }
+    if (item.label.toLowerCase().includes(text))
+      return walkAll([item], depth)
+    const childRows = children.length
+      ? walk(children, depth + 1)
+      : []
+    // The ancestor stays visible so the matched path can be followed.
+    return childRows.length
+      ? [
+          { item, depth },
+          ...childRows,
+        ]
+      : []
+  })
+  return walk(data, 0)
+}
+
+/** Every key in a subtree, the node included. */
+export function collectTransferValues(item: TransferItem): string[] {
+  return [
+    item.key,
+    ...(item.children ?? []).flatMap(child => collectTransferValues(child)),
+  ]
+}
+
+/** The right list in the order the keys were chosen, used by sortable mode. */
+export function orderedItems(data: TransferItem[], selected: string[]): TransferItem[] {
+  return selected.flatMap((key) => {
+    const item = data.find(entry => entry.key === key)
+    return item
+      ? [item]
+      : []
+  })
 }
 
 /** Adds the checked keys, keeping the original order of the data. */

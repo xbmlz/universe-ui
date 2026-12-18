@@ -2,6 +2,7 @@
 import type { PaginationSize } from './types'
 import { DoubleLeft, DoubleRight, Left, More, Right } from '@icon-park/vue-next'
 import { computed, getCurrentInstance, shallowRef, watch } from 'vue'
+import { useComponentSize, useLocale } from '../../config'
 import ParkIcon from '../../internal/park-icon.vue'
 import Select from '../select/Select.vue'
 import { pagerEntries } from './pager'
@@ -17,19 +18,23 @@ const props = withDefaults(defineProps<{
 }>(), {
   total: 0,
   pageSizes: () => [10, 20, 50, 100],
-  size: 'md',
   disabled: false,
 })
 
 const page = defineModel<number>('page', { default: 1 })
 const pageSize = defineModel<number>('pageSize', { default: 10 })
 
+const locale = useLocale()
+const resolvedSize = useComponentSize('Pagination', {
+  local: () => props.size,
+  fallback: 'md',
+})
 const draft = shallowRef('')
 const moreHover = shallowRef<'prev-more' | 'next-more' | ''>('')
 
 const pageCount = computed(() => Math.max(1, Math.ceil(props.total / Math.max(1, pageSize.value))))
 const entries = computed(() => pagerEntries(page.value, pageCount.value))
-const compact = computed(() => props.size === 'sm')
+const compact = computed(() => resolvedSize.value === 'sm')
 const instance = getCurrentInstance()
 
 function passed(name: 'showTotal' | 'showSizes' | 'showJumper') {
@@ -46,7 +51,7 @@ const jumperShown = computed(() => passed('showJumper'))
 const jumperDisabled = computed(() => props.disabled || pageCount.value <= 1)
 const sizeOptions = computed(() => props.pageSizes.map(size => ({
   value: String(size),
-  label: `${size} 条/页`,
+  label: locale.value.pagination.perPage(size),
 })))
 const sizeValue = computed({
   get: () => String(pageSize.value),
@@ -111,17 +116,17 @@ function jumpWidth() {
   <nav
     class="ud-pagination"
     :class="{ 'ud-pagination--sm': compact }"
-    aria-label="分页"
+    :aria-label="locale.pagination.label"
   >
     <span
       v-if="totalShown"
       class="ud-pagination__total"
-    >共 {{ total }} 条</span>
+    >{{ locale.pagination.total(total) }}</span>
     <div class="ud-pagination__pager">
       <button
         type="button"
         class="ud-pagination__btn"
-        aria-label="上一页"
+        :aria-label="locale.pagination.previous"
         :disabled="disabled || page <= 1"
         @click="go(page - 1)"
       >
@@ -146,7 +151,7 @@ function jumpWidth() {
           v-else
           type="button"
           class="ud-pagination__btn"
-          :aria-label="entry.kind === 'next-more' ? '向后 5 页' : '向前 5 页'"
+          :aria-label="entry.kind === 'next-more' ? locale.pagination.nextPages(5) : locale.pagination.previousPages(5)"
           :disabled="disabled"
           @pointerenter="moreHover = entry.kind"
           @pointerleave="moreHover = ''"
@@ -158,7 +163,7 @@ function jumpWidth() {
       <button
         type="button"
         class="ud-pagination__btn"
-        aria-label="下一页"
+        :aria-label="locale.pagination.next"
         :disabled="disabled || page >= pageCount"
         @click="go(page + 1)"
       >
@@ -177,7 +182,7 @@ function jumpWidth() {
       v-if="jumperShown"
       class="ud-pagination__jumper"
     >
-      跳转至
+      {{ locale.pagination.goTo }}
       <input
         class="ud-pagination__jump"
         inputmode="numeric"
@@ -188,7 +193,7 @@ function jumpWidth() {
         @input="onDraft"
         @keydown.enter.prevent="commit"
       >
-      页
+      {{ locale.pagination.page }}
     </label>
   </nav>
 </template>

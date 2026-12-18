@@ -2,21 +2,158 @@
 @import './index.css';
 
 @theme inline {
+  /* Colors */
   --color-ud-brand: var(--ud-color-brand);
   --color-ud-brand-hover: var(--ud-color-brand-hover);
   --color-ud-brand-pressed: var(--ud-color-brand-pressed);
+  --color-ud-brand-text: var(--ud-color-brand-text);
+  --color-ud-brand-text-hover: var(--ud-color-brand-text-hover);
+  --color-ud-brand-text-pressed: var(--ud-color-brand-text-pressed);
+  --color-ud-brand-subtle-weak: var(--ud-color-brand-subtle-weak);
+  --color-ud-brand-subtle: var(--ud-color-brand-subtle);
+  --color-ud-brand-subtle-strong: var(--ud-color-brand-subtle-strong);
+  --color-ud-brand-subtle-active: var(--ud-color-brand-subtle-active);
   --color-ud-text: var(--ud-color-text);
   --color-ud-text-secondary: var(--ud-color-text-secondary);
+  --color-ud-text-placeholder: var(--ud-color-text-placeholder);
+  --color-ud-text-disabled: var(--ud-color-text-disabled);
+  --color-ud-text-inverse: var(--ud-color-text-inverse);
+  --color-ud-text-on-inverse: var(--ud-color-text-on-inverse);
+  --color-ud-icon: var(--ud-color-icon);
+  --color-ud-icon-secondary: var(--ud-color-icon-secondary);
+  --color-ud-icon-tertiary: var(--ud-color-icon-tertiary);
+  --color-ud-icon-disabled: var(--ud-color-icon-disabled);
   --color-ud-danger: var(--ud-color-danger);
+  --color-ud-danger-text: var(--ud-color-danger-text);
   --color-ud-success: var(--ud-color-success);
+  --color-ud-success-text: var(--ud-color-success-text);
   --color-ud-warning: var(--ud-color-warning);
-  --color-ud-bg: var(--ud-color-bg-white);
+  --color-ud-warning-text: var(--ud-color-warning-text);
+  --color-ud-bg: var(--ud-color-bg-surface);
+  --color-ud-bg-surface: var(--ud-color-bg-surface);
+  --color-ud-bg-elevated: var(--ud-color-bg-elevated);
+  --color-ud-bg-1: var(--ud-color-bg-1);
+  --color-ud-bg-2: var(--ud-color-bg-2);
+  --color-ud-bg-3: var(--ud-color-bg-3);
   --color-ud-bg-page: var(--ud-color-bg-page);
+  --color-ud-bg-inverse: var(--ud-color-bg-inverse);
+  --color-ud-fill-secondary: var(--ud-color-fill-secondary);
+  --color-ud-fill-tertiary: var(--ud-color-fill-tertiary);
+  --color-ud-fill-hover: var(--ud-color-fill-hover);
   --color-ud-border: var(--ud-color-border);
+  --color-ud-border-card: var(--ud-color-border-card);
+  --color-ud-border-strong: var(--ud-color-border-strong);
+
+  /* Radius */
   --radius-ud-xs: var(--ud-radius-xs);
   --radius-ud-s: var(--ud-radius-s);
   --radius-ud-m: var(--ud-radius-m);
   --radius-ud-l: var(--ud-radius-l);
   --radius-ud-full: var(--ud-radius-full);
+
+  /* Shadows */
+  --shadow-ud-down-s1: var(--ud-shadow-down-s1);
+  --shadow-ud-down-s2: var(--ud-shadow-down-s2);
+  --shadow-ud-down-s3: var(--ud-shadow-down-s3);
+  --shadow-ud-down-s4: var(--ud-shadow-down-s4);
+  --shadow-ud-down-s5: var(--ud-shadow-down-s5);
+  --shadow-ud-up-s1: var(--ud-shadow-up-s1);
+  --shadow-ud-up-s2: var(--ud-shadow-up-s2);
+  --shadow-ud-up-s3: var(--ud-shadow-up-s3);
+  --shadow-ud-up-s4: var(--ud-shadow-up-s4);
+  --shadow-ud-up-s5: var(--ud-shadow-up-s5);
+  --shadow-ud-left-s1: var(--ud-shadow-left-s1);
+  --shadow-ud-left-s2: var(--ud-shadow-left-s2);
+  --shadow-ud-left-s3: var(--ud-shadow-left-s3);
+  --shadow-ud-left-s4: var(--ud-shadow-left-s4);
+  --shadow-ud-left-s5: var(--ud-shadow-left-s5);
+  --shadow-ud-right-s1: var(--ud-shadow-right-s1);
+  --shadow-ud-right-s2: var(--ud-shadow-right-s2);
+  --shadow-ud-right-s3: var(--ud-shadow-right-s3);
+  --shadow-ud-right-s4: var(--ud-shadow-right-s4);
+  --shadow-ud-right-s5: var(--ud-shadow-right-s5);
+  --shadow-ud-down-pri-s1: var(--ud-shadow-down-pri-s1);
+  --shadow-ud-down-pri-s2: var(--ud-shadow-down-pri-s2);
+  --shadow-ud-down-pri-s3: var(--ud-shadow-down-pri-s3);
+  --shadow-ud-down-pri-s4: var(--ud-shadow-down-pri-s4);
+  --shadow-ud-down-pri-s5: var(--ud-shadow-down-pri-s5);
+
+  /* Spacing, control heights and icon sizes */
+  --spacing-ud-0: var(--ud-space-0);
+  --spacing-ud-1: var(--ud-space-1);
+  --spacing-ud-2: var(--ud-space-2);
+  --spacing-ud-3: var(--ud-space-3);
+  --spacing-ud-4: var(--ud-space-4);
+  --spacing-ud-5: var(--ud-space-5);
+  --spacing-ud-6: var(--ud-space-6);
+  --spacing-ud-7: var(--ud-space-7);
+  --spacing-ud-8: var(--ud-space-8);
+  --spacing-ud-9: var(--ud-space-9);
+  --spacing-ud-10: var(--ud-space-10);
+  --spacing-ud-control-xs: var(--ud-control-height-xs);
+  --spacing-ud-control-sm: var(--ud-control-height-sm);
+  --spacing-ud-control-md: var(--ud-control-height-md);
+  --spacing-ud-control-lg: var(--ud-control-height-lg);
+  --spacing-ud-control-xl: var(--ud-control-height-xl);
+  --spacing-ud-icon-xs: var(--ud-icon-size-xs);
+  --spacing-ud-icon-sm: var(--ud-icon-size-sm);
+  --spacing-ud-icon-md: var(--ud-icon-size-md);
+  --spacing-ud-icon-lg: var(--ud-icon-size-lg);
+
+  /* Typography */
   --font-ud: var(--ud-font-family);
+  --font-weight-ud-regular: var(--ud-font-weight-regular);
+  --font-weight-ud-medium: var(--ud-font-weight-medium);
+  --font-weight-ud-semibold: var(--ud-font-weight-semibold);
+  --text-ud-display: var(--ud-font-size-display);
+  --text-ud-display--line-height: var(--ud-line-display);
+  --text-ud-display--font-weight: var(--ud-font-weight-display);
+  --text-ud-h1: var(--ud-font-size-h1);
+  --text-ud-h1--line-height: var(--ud-line-h1);
+  --text-ud-h1--font-weight: var(--ud-font-weight-h1);
+  --text-ud-h2: var(--ud-font-size-h2);
+  --text-ud-h2--line-height: var(--ud-line-h2);
+  --text-ud-h2--font-weight: var(--ud-font-weight-h2);
+  --text-ud-h3: var(--ud-font-size-h3);
+  --text-ud-h3--line-height: var(--ud-line-h3);
+  --text-ud-h3--font-weight: var(--ud-font-weight-h3);
+  --text-ud-h4: var(--ud-font-size-h4);
+  --text-ud-h4--line-height: var(--ud-line-h4);
+  --text-ud-h4--font-weight: var(--ud-font-weight-h4);
+  --text-ud-h5: var(--ud-font-size-h5);
+  --text-ud-h5--line-height: var(--ud-line-h5);
+  --text-ud-h5--font-weight: var(--ud-font-weight-h5);
+  --text-ud-title: var(--ud-font-size-title);
+  --text-ud-title--line-height: var(--ud-line-title);
+  --text-ud-title--font-weight: var(--ud-font-weight-title);
+  --text-ud-body: var(--ud-font-size-body);
+  --text-ud-body--line-height: var(--ud-line-body);
+  --text-ud-body--font-weight: var(--ud-font-weight-body);
+  --text-ud-body-sm: var(--ud-font-size-body-sm);
+  --text-ud-body-sm--line-height: var(--ud-line-body-sm);
+  --text-ud-body-sm--font-weight: var(--ud-font-weight-body-sm);
+  --text-ud-caption: var(--ud-font-size-caption);
+  --text-ud-caption--line-height: var(--ud-line-caption);
+  --text-ud-caption--font-weight: var(--ud-font-weight-caption);
+  --text-ud-label: var(--ud-font-size-label);
+  --text-ud-label--line-height: var(--ud-line-label);
+  --text-ud-label--font-weight: var(--ud-font-weight-label);
+  --text-ud-label-sm: var(--ud-font-size-label-sm);
+  --text-ud-label-sm--line-height: var(--ud-line-label-sm);
+  --text-ud-label-sm--font-weight: var(--ud-font-weight-label-sm);
+
+  /* Motion */
+  --duration-ud-fast: var(--ud-motion-duration-fast);
+  --duration-ud-base: var(--ud-motion-duration-base);
+  --duration-ud-slow: var(--ud-motion-duration-slow);
+  --duration-ud-slower: var(--ud-motion-duration-slower);
+  --ease-ud-default: var(--ud-motion-ease-default);
+  --ease-ud-standard: var(--ud-motion-ease-standard);
+  --ease-ud-out: var(--ud-motion-ease-out);
+  --ease-ud-in-out: var(--ud-motion-ease-in-out);
+  --ease-ud-linear: var(--ud-motion-ease-linear);
+
+  /* Border widths */
+  --border-width-ud: var(--ud-border-width);
+  --border-width-ud-hairline: var(--ud-border-width-hairline);
 }

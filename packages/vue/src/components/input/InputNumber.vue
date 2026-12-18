@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { Down, Up } from '@icon-park/vue-next'
 import { computed, inject, shallowRef, useId, useTemplateRef, watch } from 'vue'
+import { useComponentSize, useLocale } from '../../config'
 import ParkIcon from '../../internal/park-icon.vue'
 import { INPUT_GROUP } from './context'
 import { blurAction, clampNumber, COMPLETE_NUMBER, inputValue, PARTIAL_NUMBER } from './number'
 
 const {
-  size = 'md',
+  size,
   min,
   max,
   step = 1,
@@ -31,10 +32,20 @@ const {
   message?: string
 }>()
 
+const emit = defineEmits<{
+  /** The value changed through the stepper buttons, typing, or blurring the field. */
+  change: [value: number | null]
+}>()
+
 const model = defineModel<number | null>({ default: null })
 
 const group = inject(INPUT_GROUP, undefined)
-const resolvedSize = computed(() => group?.size.value ?? size)
+const locale = useLocale()
+const resolvedSize = useComponentSize('InputNumber', {
+  local: () => size,
+  context: group?.size,
+  fallback: 'md',
+})
 const resolvedDisabled = computed(() => disabled || (group?.disabled.value ?? false))
 const resolvedReadonly = computed(() => readonly || (group?.readonly.value ?? false))
 const resolvedError = computed(() => error || (group?.error.value ?? false))
@@ -59,7 +70,7 @@ watch(
 
 const typeError = computed(() => text.value !== '' && !COMPLETE_NUMBER.test(text.value) && !PARTIAL_NUMBER.test(text.value))
 const invalid = computed(() => resolvedError.value || typeError.value)
-const shownMessage = computed(() => (typeError.value ? '输入类型错误' : message))
+const shownMessage = computed(() => (typeError.value ? locale.value.inputNumber.invalid : message))
 
 const upDisabled = computed(
   () => resolvedDisabled.value || resolvedReadonly.value || (max != null && model.value != null && model.value >= max),
@@ -76,6 +87,7 @@ function commit(value: number) {
   const next = clampNumber(value, { min, max, step })
   text.value = String(next)
   model.value = next
+  emit('change', next)
 }
 
 function stepBy(direction: 1 | -1) {
@@ -172,7 +184,7 @@ defineExpose({ focus })
         <button
           type="button"
           class="ud-input__step"
-          aria-label="增加"
+          :aria-label="locale.common.increase"
           :disabled="upDisabled"
           @mousedown.prevent
           @click="stepBy(1)"
@@ -182,7 +194,7 @@ defineExpose({ focus })
         <button
           type="button"
           class="ud-input__step"
-          aria-label="减少"
+          :aria-label="locale.common.decrease"
           :disabled="downDisabled"
           @mousedown.prevent
           @click="stepBy(-1)"

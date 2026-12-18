@@ -1,0 +1,24 @@
+.ud-container {
+  --ud-container-max-width: 1200px;
+  --ud-container-padding: var(--ud-space-7);
+
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--ud-container-max-width);
+  margin-inline: auto;
+  padding-inline: var(--ud-container-padding);
+}
+
+.ud-container--flush {
+  padding-inline: 0;
+}
+
+.ud-container--fluid {
+  max-width: none;
+}
+
+@media (max-width: 600px) {
+  .ud-container {
+    --ud-container-padding: var(--ud-space-5);
+  }
+}

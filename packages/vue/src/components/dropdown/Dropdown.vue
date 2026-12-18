@@ -265,7 +265,7 @@ onBeforeUnmount(() => {
             v-if="loading"
             class="ud-dropdown__loading"
           >
-            <Spin label="加载中" />
+            <Spin />
           </div>
         </div>
       </Transition>

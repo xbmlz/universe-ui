@@ -2,7 +2,7 @@ import type { ComputedRef, InjectionKey } from 'vue'
 import type { InputSize } from './types'
 
 export interface InputGroupState {
-  size: ComputedRef<InputSize>
+  size: ComputedRef<InputSize | undefined>
   disabled: ComputedRef<boolean>
   readonly: ComputedRef<boolean>
   error: ComputedRef<boolean>

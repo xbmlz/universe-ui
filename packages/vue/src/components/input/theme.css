@@ -1,10 +1,10 @@
 .ud-input {
-  --ud-input-height: 32px;
+  --ud-input-height: var(--ud-control-height-md);
   --ud-input-min-width: 240px;
   --ud-input-max-width: 600px;
-  --ud-input-padding-inline: 12px;
+  --ud-input-padding-inline: var(--ud-space-4);
   --ud-input-radius: var(--ud-radius-s);
-  --ud-input-bg: var(--ud-color-bg-white);
+  --ud-input-bg: var(--ud-color-bg-surface);
   --ud-input-border-color: var(--ud-color-border);
   --ud-input-border-color-hover: var(--ud-color-brand);
   --ud-input-border-color-focus: var(--ud-color-brand);
@@ -17,7 +17,7 @@
   --ud-input-required-color: var(--ud-color-danger);
   --ud-input-affix-gap: 8px;
   --ud-input-affix-text-gap: 8px;
-  --ud-input-icon-size: 16px;
+  --ud-input-icon-size: var(--ud-icon-size-xs);
   --ud-input-addon-min-width: 70px;
   --ud-input-addon-max-width: 300px;
   --ud-input-field-min-width: 120px;
@@ -51,8 +51,8 @@
  * Only M has a clear button figure; S / L scale with the icon (inferred).
  */
 .ud-input--sm {
-  --ud-input-height: 28px;
-  --ud-input-padding-inline: 8px;
+  --ud-input-height: var(--ud-control-height-sm);
+  --ud-input-padding-inline: var(--ud-space-3);
   --ud-input-font-size: var(--ud-font-size-caption);
   --ud-input-line-height: var(--ud-line-caption);
   --ud-input-icon-size: 14px;
@@ -61,10 +61,10 @@
 }
 
 .ud-input--lg {
-  --ud-input-height: 40px;
+  --ud-input-height: var(--ud-control-height-lg);
   --ud-input-font-size: var(--ud-font-size-h4);
   --ud-input-line-height: var(--ud-line-h4);
-  --ud-input-icon-size: 20px;
+  --ud-input-icon-size: var(--ud-icon-size-sm);
   --ud-input-affix-text-gap: 4px;
   --ud-input-clear-size: 15px;
 }
@@ -96,6 +96,27 @@
   --ud-input-border-color-focus: transparent;
 }
 
+/* Same chrome as Select's underline variant, so the two fields can sit side by side. */
+.ud-input--underline .ud-input__control {
+  border: 0;
+  border-bottom: var(--ud-border-width) solid var(--ud-color-border);
+  border-radius: 0;
+  background: transparent;
+}
+
+.ud-input--underline .ud-input__control:hover {
+  border-bottom-color: var(--ud-input-border-color-hover);
+}
+
+.ud-input--underline:focus-within .ud-input__control {
+  border-bottom-color: var(--ud-input-border-color-focus);
+}
+
+.ud-input--underline.ud-input--readonly .ud-input__control:hover,
+.ud-input--underline.ud-input--disabled .ud-input__control:hover {
+  border-bottom-color: var(--ud-color-border);
+}
+
 .ud-input__label {
   margin: 0 0 var(--ud-input-label-gap);
   color: var(--ud-color-text);
@@ -112,7 +133,7 @@
   align-items: center;
   height: var(--ud-input-height);
   padding: 0 var(--ud-input-padding-inline);
-  border: 1px solid var(--ud-input-border-color);
+  border: var(--ud-border-width) solid var(--ud-input-border-color);
   border-radius: var(--ud-input-radius);
   background: var(--ud-input-bg);
   font-size: var(--ud-input-font-size);
@@ -172,7 +193,7 @@
 
 .ud-input__control:has(.ud-input__addon) .ud-input__main {
   min-width: max(var(--ud-input-field-min-width), var(--ud-input-field-min, 0px));
-  border: 1px solid var(--ud-input-border-color);
+  border: var(--ud-border-width) solid var(--ud-input-border-color);
   border-radius: var(--ud-input-radius);
   background: var(--ud-input-bg);
 }
@@ -215,7 +236,7 @@
   height: 100%;
   padding: 0 var(--ud-input-padding-inline);
   overflow: hidden;
-  border: 1px solid var(--ud-input-border-color);
+  border: var(--ud-border-width) solid var(--ud-input-border-color);
   background: var(--ud-input-addon-bg);
   color: var(--ud-input-addon-color);
 }
@@ -343,9 +364,9 @@
   box-sizing: border-box;
   margin: 0;
   padding-block: 4px;
-  border: 1px solid var(--ud-color-border-card);
+  border: var(--ud-border-width) solid var(--ud-color-border-card);
   border-radius: var(--ud-radius-s);
-  background: var(--ud-color-bg-white);
+  background: var(--ud-color-bg-surface);
   box-shadow: var(--ud-shadow-down-s4);
 }
 
@@ -525,7 +546,7 @@
   box-sizing: border-box;
   width: var(--ud-input-stepper-width);
   height: 100%;
-  border-left: 1px solid var(--ud-input-divider);
+  border-left: var(--ud-border-width) solid var(--ud-input-divider);
 }
 
 .ud-input__step {
@@ -543,7 +564,7 @@
 }
 
 .ud-input__step + .ud-input__step {
-  border-top: 1px solid var(--ud-input-divider);
+  border-top: var(--ud-border-width) solid var(--ud-input-divider);
 }
 
 .ud-input__step:hover:not(:disabled) {
@@ -672,7 +693,7 @@
 }
 
 .ud-input-otp {
-  --ud-input-height: 32px;
+  --ud-input-height: var(--ud-control-height-md);
   --ud-input-radius: var(--ud-radius-s);
   --ud-input-border-color: var(--ud-color-border);
   --ud-input-border-color-focus: var(--ud-color-brand);
@@ -695,11 +716,11 @@
 }
 
 .ud-input-otp--sm {
-  --ud-input-height: 28px;
+  --ud-input-height: var(--ud-control-height-sm);
 }
 
 .ud-input-otp--lg {
-  --ud-input-height: 40px;
+  --ud-input-height: var(--ud-control-height-lg);
 }
 
 .ud-input-otp--error {
@@ -724,9 +745,9 @@
   height: var(--ud-input-height);
   margin: 0;
   padding: 0;
-  border: 1px solid var(--ud-input-border-color);
+  border: var(--ud-border-width) solid var(--ud-input-border-color);
   border-radius: var(--ud-input-radius);
-  background: var(--ud-color-bg-white);
+  background: var(--ud-color-bg-surface);
   color: inherit;
   font: inherit;
   line-height: calc(var(--ud-input-height) - 2px);
@@ -780,15 +801,15 @@
 }
 
 .ud-input-area {
-  --ud-input-height: 32px;
+  --ud-input-height: var(--ud-control-height-md);
   /* Both the text and the size figure give a recommended height of 92px; the same figure measures 100px at 2x. */
   --ud-textarea-height: 92px;
   --ud-input-min-width: 240px;
   --ud-input-max-width: 600px;
   /* Measured at 2x from the state figure: text is 9px from the edge (1 border + 8 padding), unlike the 12 of single-line Input. */
-  --ud-input-padding-inline: 8px;
+  --ud-input-padding-inline: var(--ud-space-3);
   --ud-input-radius: var(--ud-radius-s);
-  --ud-input-bg: var(--ud-color-bg-white);
+  --ud-input-bg: var(--ud-color-bg-surface);
   --ud-input-border-color: var(--ud-color-border);
   --ud-input-border-color-focus: var(--ud-color-brand);
   --ud-input-color: var(--ud-color-text);
@@ -803,7 +824,7 @@
   /* First-line glyph top is 11.5px from the edge, which works out to 5px top padding. */
   --ud-input-area-padding-block: 5px;
   /* Single-line state in the size figure: 12px padding like Input, chip vertically centred and 6px from the right edge. */
-  --ud-input-area-single-padding: 12px;
+  --ud-input-area-single-padding: var(--ud-space-4);
   --ud-input-area-single-count-inset: 6px;
 
   display: flex;
@@ -820,11 +841,11 @@
 }
 
 .ud-input-area--sm {
-  --ud-input-height: 28px;
+  --ud-input-height: var(--ud-control-height-sm);
 }
 
 .ud-input-area--lg {
-  --ud-input-height: 40px;
+  --ud-input-height: var(--ud-control-height-lg);
 }
 
 .ud-input-area--error {
@@ -860,7 +881,7 @@
   margin: 0;
   padding-block: var(--ud-input-area-padding-block);
   padding-inline: var(--ud-input-padding-inline);
-  border: 1px solid var(--ud-input-border-color);
+  border: var(--ud-border-width) solid var(--ud-input-border-color);
   border-radius: var(--ud-input-radius);
   background: var(--ud-input-bg);
   color: inherit;

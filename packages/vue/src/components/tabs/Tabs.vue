@@ -3,6 +3,7 @@ import type { TabsItem } from './context'
 import type { TabsOverflow, TabsSize, TabsVariant, TabValue } from './types'
 import { Down, Left, Plus, Right, Up } from '@icon-park/vue-next'
 import { computed, nextTick, onBeforeUnmount, onMounted, provide, shallowReactive, shallowRef, useTemplateRef, watch } from 'vue'
+import { useComponentSize, useLocale } from '../../config'
 import ParkIcon from '../../internal/park-icon.vue'
 import { Dropdown, DropdownItem } from '../dropdown'
 import { TABS } from './context'
@@ -10,7 +11,7 @@ import { fitTabs } from './layout'
 
 const {
   variant = 'line',
-  size = 'md',
+  size,
   divider = false,
   overflow = 'more',
   addable = false,
@@ -28,6 +29,7 @@ const {
 }>()
 
 const emit = defineEmits<{ add: [] }>()
+const locale = useLocale()
 
 const model = defineModel<TabValue | null>({ default: null })
 const rootRef = useTemplateRef<HTMLElement>('root')
@@ -56,9 +58,13 @@ function unregister(value: TabValue) {
 
 provide(TABS, { model, items, register, unregister })
 
-const resolvedSize = computed(() => (variant === 'capsule' && size === 'lg'
+const componentSize = useComponentSize('Tabs', {
+  local: () => size,
+  fallback: 'md',
+})
+const resolvedSize = computed(() => (variant === 'capsule' && componentSize.value === 'lg'
   ? 'md'
-  : size))
+  : componentSize.value))
 
 const moreItems = computed(() => items.filter(item => hiddenValues.value.includes(item.value)))
 
@@ -227,14 +233,14 @@ watch(() => [
       class="ud-tabs__more-measure"
       aria-hidden="true"
     >
-      More
+      {{ locale.common.more }}
       <ParkIcon :icon="Down" />
     </span>
     <button
       v-if="overflowing && overflow === 'scroll'"
       type="button"
       class="ud-tabs__control"
-      aria-label="向前滚动"
+      :aria-label="locale.tabs.scrollLeft"
       :disabled="!canScrollBack"
       @click="scroll(-1)"
     >
@@ -253,7 +259,7 @@ watch(() => [
       v-if="overflowing && overflow === 'scroll'"
       type="button"
       class="ud-tabs__control"
-      aria-label="向后滚动"
+      :aria-label="locale.tabs.scrollRight"
       :disabled="!canScrollForward"
       @click="scroll(1)"
     >
@@ -269,11 +275,11 @@ watch(() => [
       <button
         type="button"
         class="ud-tabs__more-trigger"
-        aria-label="更多标签页"
+        :aria-label="locale.tabs.more"
         aria-haspopup="menu"
         :aria-expanded="moreOpen"
       >
-        More
+        {{ locale.common.more }}
         <ParkIcon :icon="moreOpen ? Up : Down" />
       </button>
       <template #menu>
@@ -292,7 +298,7 @@ watch(() => [
       v-if="variant === 'card' && addable"
       type="button"
       class="ud-tabs__add"
-      aria-label="新增标签页"
+      :aria-label="locale.tabs.add"
       @click="emit('add')"
     >
       <ParkIcon :icon="Plus" />

@@ -71,7 +71,7 @@ description: 折叠或展开相关内容，节省可视面积。
 
 ## 文本展开 / 收起
 
-大段落文本可用 `mode="text"`。折叠行数用 `lines`（规范建议 3 或 5）。触发文案默认「展开 / 收起」；折叠时触发项可在左下或右下（`text-placement`）；展开后「收起」单独一行，与文本间距 **4px**。不需要收起时设 `allow-collapse={false}`。
+大段落文本可用 `mode="text"`。折叠行数用 `lines`（规范建议 3 或 5）。触发文案默认「Expand / Collapse」；折叠时触发项可在左下或右下（`text-placement`）；展开后「Collapse」单独一行，与文本间距 **4px**。不需要收起时设 `allow-collapse={false}`。
 
 :::demo collapse/text 左下与右下触发
 :::
@@ -105,7 +105,7 @@ description: 折叠或展开相关内容，节省可视面积。
 | `mode` | `panel` 面板 / `text` 段落折叠 | `CollapseItemMode` | `panel` |
 | `lines` | 文本模式折叠行数 | `number` | `3` |
 | `textPlacement` | 文本模式触发位置 | `left \| right` | `left` |
-| `allowCollapse` | 文本模式展开后是否保留「收起」 | `boolean` | `true` |
+| `allowCollapse` | 文本模式展开后是否保留「Collapse」 | `boolean` | `true` |
 | `hitArea` | 覆盖父级热区 | `CollapseHitArea` | — |
 | `selected` | 嵌套表选中底（B500*8%） | `boolean` | `false` |
 

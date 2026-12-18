@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import type { NavMenuItem, NavMenuOrientation } from './types'
-import { Down, Left, Right } from '@icon-park/vue-next'
+import type { NavMenuAction, NavMenuItem, NavMenuOrientation } from './types'
+import { Down, Left, More, Right } from '@icon-park/vue-next'
 import { useEventListener } from '@vueuse/core'
 import { computed, nextTick, onBeforeUnmount, onMounted, shallowRef, useTemplateRef, watch } from 'vue'
+import { useLocale } from '../../config'
 import ParkIcon from '../../internal/park-icon.vue'
 import { placePanel } from '../../internal/placement'
 import { nextLayerZ } from '../dialog/scroll-lock'
@@ -21,8 +22,8 @@ const {
   collapsible = false,
   defaultExpandedKeys = [],
   maxVisible,
-  moreText = '更多',
-  label = '导航菜单',
+  moreText,
+  label,
 } = defineProps<{
   items: NavMenuItem[]
   /** Horizontal web bar or vertical web/desktop navigation. */
@@ -38,22 +39,39 @@ const {
   label?: string
 }>()
 
+const emit = defineEmits<{
+  action: [itemKey: string, actionKey: string]
+}>()
+
 const model = defineModel<string>({ default: '' })
 const collapsed = defineModel<boolean>('collapsed', { default: false })
+const locale = useLocale()
+const resolvedMoreText = computed(() => moreText ?? locale.value.navigationMenu.more)
+const showMoreText = computed(() => locale.value.navigationMenu.showMore)
+const showLessText = computed(() => locale.value.navigationMenu.showLess)
+const resolvedLabel = computed(() => label ?? locale.value.navigationMenu.label)
 
 const rootRef = useTemplateRef<HTMLElement>('root')
 const tabsRef = useTemplateRef<HTMLElement>('tabs')
 const panelRef = useTemplateRef<HTMLElement>('panel')
 const subPanelRef = useTemplateRef<HTMLElement>('sub-panel')
+const thirdPanelRef = useTemplateRef<HTMLElement>('third-panel')
 const windowTarget = shallowRef<Window | null>(null)
 const openKey = shallowRef('')
 const subKey = shallowRef('')
+const thirdKey = shallowRef('')
 const overflowOpen = shallowRef(false)
 const autoCount = shallowRef<number | null>(null)
 const expandedKeys = shallowRef([...defaultExpandedKeys])
+/** Parents whose sub-items are fully expanded via the "查看更多" row. */
+const expandedChildren = shallowRef<string[]>([])
+/** navigation-menu.md: sub-items show five at most, then collapse behind "查看更多". */
+const DEFAULT_VISIBLE_CHILDREN = 5
 const panelStyle = shallowRef<Record<string, string>>({})
 const subPanelStyle = shallowRef<Record<string, string>>({})
+const thirdPanelStyle = shallowRef<Record<string, string>>({})
 const subAnchor = shallowRef<DOMRect | null>(null)
+const thirdAnchor = shallowRef<DOMRect | null>(null)
 let layer = 0
 
 const vertical = computed(() => orientation === 'vertical')
@@ -74,6 +92,11 @@ interface VerticalRow {
   hasChildren: boolean
   expanded: boolean
   containsActive: boolean
+  activeRow: boolean
+  /** Synthetic "查看更多 / 收起" row for an expanded parent with more than five children. */
+  moreParent?: string
+  moreLabel?: string
+  moreExpanded?: boolean
 }
 
 function containsActive(item: NavMenuItem): boolean {
@@ -94,12 +117,44 @@ const verticalRows = computed<VerticalRow[]>(() => {
         hasChildren,
         expanded,
         containsActive: containsActive(item),
+        activeRow: false,
       })
-      if (expanded && !collapsed.value)
-        walk(item.children!, depth + 1)
+      if (expanded && !collapsed.value) {
+        const children = item.children!
+        const showAll = expandedChildren.value.includes(item.key)
+        const many = children.length > DEFAULT_VISIBLE_CHILDREN
+        walk(many && !showAll
+          ? children.slice(0, DEFAULT_VISIBLE_CHILDREN)
+          : children, depth + 1)
+        if (many) {
+          rows.push({
+            item: { key: `${item.key}::more`, label: '' },
+            depth: depth + 1,
+            hasChildren: false,
+            expanded: false,
+            containsActive: false,
+            activeRow: false,
+            moreParent: item.key,
+            moreLabel: showAll
+              ? showLessText.value
+              : showMoreText.value,
+            moreExpanded: showAll,
+          })
+        }
+      }
     }
   }
   walk(items)
+  rows.forEach((row) => {
+    const children = row.item.children ?? []
+    const visibleChildren = row.expanded && !collapsed.value
+      ? (children.length > DEFAULT_VISIBLE_CHILDREN && !expandedChildren.value.includes(row.item.key)
+          ? children.slice(0, DEFAULT_VISIBLE_CHILDREN)
+          : children)
+      : []
+    row.activeRow = row.containsActive
+      && !visibleChildren.some(containsActive)
+  })
   return rows
 })
 
@@ -186,6 +241,45 @@ const panelItems = computed(() => (overflowOpen.value
   : openItem.value?.children ?? []))
 const subItem = computed(() => findItem(items, subKey.value))
 const subItems = computed(() => subItem.value?.children ?? [])
+const thirdItem = computed(() => findItem(items, thirdKey.value))
+const thirdItems = computed(() => thirdItem.value?.children ?? [])
+const panelTitle = computed(() => (
+  vertical.value && collapsed.value && !overflowOpen.value
+    ? openItem.value?.label ?? ''
+    : ''
+))
+
+function actionsOf(item: NavMenuItem) {
+  return item.actions?.slice(0, 2) ?? []
+}
+
+function fireAction(item: NavMenuItem, action: NavMenuAction) {
+  emit('action', item.key, action.key)
+}
+
+function placeThird() {
+  const sub = subPanelRef.value
+  const third = thirdPanelRef.value
+  if (!sub || !third)
+    return
+  const anchor = thirdAnchor.value ?? sub.getBoundingClientRect()
+  const width = third.offsetWidth
+  const height = third.offsetHeight
+  const subRect = sub.getBoundingClientRect()
+  const right = subRect.right + 4
+  const left = right + width <= window.innerWidth - 16
+    ? right
+    : subRect.left - width - 4
+  const top = Math.min(
+    window.innerHeight - height - 16,
+    Math.max(16, anchor.top),
+  )
+  thirdPanelStyle.value = {
+    top: `${top}px`,
+    left: `${Math.max(16, left)}px`,
+    zIndex: String(layer + 2),
+  }
+}
 
 function placeSub() {
   const panel = panelRef.value
@@ -209,6 +303,7 @@ function placeSub() {
     left: `${Math.max(16, left)}px`,
     zIndex: String(layer + 1),
   }
+  nextTick(placeThird)
 }
 
 function place() {
@@ -251,6 +346,10 @@ function place() {
 function showPanel(key: string, overflow = false) {
   overflowOpen.value = overflow
   openKey.value = overflow ? '' : key
+  subKey.value = ''
+  thirdKey.value = ''
+  subAnchor.value = null
+  thirdAnchor.value = null
   const item = items.find(entry => entry.key === key)
   if (!overflow && (!item?.children?.length)) {
     closePanel()
@@ -282,7 +381,9 @@ function closePanel() {
   cancelHover()
   openKey.value = ''
   subKey.value = ''
+  thirdKey.value = ''
   subAnchor.value = null
+  thirdAnchor.value = null
   overflowOpen.value = false
 }
 
@@ -290,13 +391,30 @@ function openSub(item: NavMenuItem, event?: MouseEvent) {
   if (!vertical.value || !collapsed.value || !item.children?.length) {
     subKey.value = ''
     subAnchor.value = null
+    thirdKey.value = ''
+    thirdAnchor.value = null
     return
   }
   const target = event?.currentTarget
   if (target instanceof HTMLElement)
     subAnchor.value = target.getBoundingClientRect()
   subKey.value = item.key
+  thirdKey.value = ''
+  thirdAnchor.value = null
   nextTick(placeSub)
+}
+
+function openThird(item: NavMenuItem, event?: MouseEvent) {
+  if (!vertical.value || !collapsed.value || !item.children?.length) {
+    thirdKey.value = ''
+    thirdAnchor.value = null
+    return
+  }
+  const target = event?.currentTarget
+  if (target instanceof HTMLElement)
+    thirdAnchor.value = target.getBoundingClientRect()
+  thirdKey.value = item.key
+  nextTick(placeThird)
 }
 
 function onPanelOptionEnter(item: NavMenuItem, event: MouseEvent) {
@@ -311,6 +429,18 @@ function onPanelOptionClick(item: NavMenuItem, event: MouseEvent) {
   select(item.key)
 }
 
+function onSubOptionEnter(item: NavMenuItem, event: MouseEvent) {
+  openThird(item, event)
+}
+
+function onSubOptionClick(item: NavMenuItem, event: MouseEvent) {
+  if (item.children?.length) {
+    openThird(item, event)
+    return
+  }
+  select(item.key)
+}
+
 function select(key: string) {
   model.value = key
   closePanel()
@@ -319,10 +449,12 @@ function select(key: string) {
 function toggleItem(item: NavMenuItem) {
   if (vertical.value) {
     if (item.children?.length) {
-      const index = expandedKeys.value.indexOf(item.key)
-      expandedKeys.value = index >= 0
+      const open = expandedKeys.value.includes(item.key)
+      expandedKeys.value = open
         ? expandedKeys.value.filter(key => key !== item.key)
         : [...expandedKeys.value, item.key]
+      if (open)
+        expandedChildren.value = expandedChildren.value.filter(key => key !== item.key)
       return
     }
     select(item.key)
@@ -336,6 +468,12 @@ function toggleItem(item: NavMenuItem) {
     showPanel(item.key)
   else
     select(item.key)
+}
+
+function toggleMore(parentKey: string) {
+  expandedChildren.value = expandedChildren.value.includes(parentKey)
+    ? expandedChildren.value.filter(key => key !== parentKey)
+    : [...expandedChildren.value, parentKey]
 }
 
 function onVerticalEnter(item: NavMenuItem) {
@@ -367,6 +505,7 @@ function onOutside(event: PointerEvent) {
       rootRef.value?.contains(target)
       || panelRef.value?.contains(target)
       || subPanelRef.value?.contains(target)
+      || thirdPanelRef.value?.contains(target)
     )
   ) {
     return
@@ -379,6 +518,7 @@ useEventListener(windowTarget, 'scroll', place, { capture: true, passive: true }
 useEventListener(windowTarget, 'resize', () => {
   place()
   placeSub()
+  placeThird()
 })
 
 function onKey(event: KeyboardEvent) {
@@ -397,7 +537,7 @@ useEventListener(windowTarget, 'keydown', onKey)
       `ud-navigation-menu--${orientation}`,
       { 'ud-navigation-menu--collapsed': vertical && collapsed },
     ]"
-    :aria-label="label"
+    :aria-label="resolvedLabel"
   >
     <div class="ud-navigation-menu__brand">
       <slot name="brand" />
@@ -447,7 +587,7 @@ useEventListener(windowTarget, 'keydown', onKey)
           :aria-expanded="overflowOpen"
           @click="toggleOverflow"
         >
-          <span class="ud-navigation-menu__label">{{ moreText }}</span>
+          <span class="ud-navigation-menu__label">{{ resolvedMoreText }}</span>
           <ParkIcon
             class="ud-navigation-menu__arrow"
             :icon="Down"
@@ -464,9 +604,10 @@ useEventListener(windowTarget, 'keydown', onKey)
         :key="row.item.key"
         class="ud-navigation-menu__side-item"
         :class="{
-          'is-active': row.containsActive,
-          'is-open': row.expanded,
+          'is-active': row.activeRow,
+          'is-open': row.expanded || row.moreExpanded === true,
           'is-collapsed': collapsed,
+          'has-actions': !collapsed && actionsOf(row.item).length > 0,
         }"
         :style="{ '--ud-nav-depth': row.depth }"
         :title="collapsed ? row.item.label : undefined"
@@ -474,6 +615,24 @@ useEventListener(windowTarget, 'keydown', onKey)
         @mouseleave="hoverClose()"
       >
         <button
+          v-if="row.moreParent"
+          type="button"
+          class="ud-navigation-menu__side-link ud-navigation-menu__side-link--more"
+          :aria-expanded="row.moreExpanded"
+          @click="toggleMore(row.moreParent)"
+        >
+          <span
+            class="ud-navigation-menu__side-icon"
+            aria-hidden="true"
+          />
+          <span class="ud-navigation-menu__side-label">{{ row.moreLabel }}</span>
+          <ParkIcon
+            class="ud-navigation-menu__side-arrow"
+            :icon="Down"
+          />
+        </button>
+        <button
+          v-if="!row.moreParent"
           type="button"
           class="ud-navigation-menu__side-link"
           :aria-current="model === row.item.key ? 'page' : undefined"
@@ -505,6 +664,22 @@ useEventListener(windowTarget, 'keydown', onKey)
             :icon="Down"
           />
         </button>
+        <div
+          v-if="!collapsed && actionsOf(row.item).length"
+          class="ud-navigation-menu__side-actions"
+        >
+          <button
+            v-for="action in actionsOf(row.item)"
+            :key="action.key"
+            type="button"
+            class="ud-navigation-menu__side-action"
+            :title="action.label"
+            :aria-label="action.label"
+            @click.stop="fireAction(row.item, action)"
+          >
+            <ParkIcon :icon="action.icon ?? More" />
+          </button>
+        </div>
       </div>
     </div>
     <div class="ud-navigation-menu__actions">
@@ -519,11 +694,15 @@ useEventListener(windowTarget, 'keydown', onKey)
         v-if="collapsible"
         type="button"
         class="ud-navigation-menu__collapse"
-        :aria-label="collapsed ? '展开侧边导航' : '收起侧边导航'"
-        :title="collapsed ? '展开' : '收起'"
+        :aria-label="collapsed ? locale.navigationMenu.expandSidebar : locale.navigationMenu.collapseSidebar"
+        :title="collapsed ? locale.common.expand : locale.common.collapse"
         @click="collapsed = !collapsed"
       >
         <ParkIcon :icon="collapsed ? Right : Left" />
+        <span
+          v-if="!collapsed"
+          class="ud-navigation-menu__collapse-label"
+        >{{ locale.navigationMenu.collapseSidebar }}</span>
       </button>
     </div>
     <Teleport to="body">
@@ -536,26 +715,53 @@ useEventListener(windowTarget, 'keydown', onKey)
         @mouseenter="cancelHover()"
         @mouseleave="hoverClose()"
       >
-        <button
+        <div
+          v-if="panelTitle"
+          class="ud-navigation-menu__panel-header"
+        >
+          {{ panelTitle }}
+        </div>
+        <div
           v-for="item in panelItems"
           :key="item.key"
-          type="button"
-          class="ud-navigation-menu__option"
-          :class="{ 'is-active': model === item.key }"
-          @mouseenter="onPanelOptionEnter(item, $event)"
-          @click="onPanelOptionClick(item, $event)"
+          class="ud-navigation-menu__panel-row"
+          :class="{ 'has-actions': actionsOf(item).length > 0 }"
         >
-          <span class="ud-navigation-menu__option-label">{{ item.label }}</span>
-          <span
-            v-if="item.badge"
-            class="ud-navigation-menu__badge"
-          >{{ item.badge }}</span>
-          <ParkIcon
-            v-if="item.children?.length"
-            class="ud-navigation-menu__option-arrow"
-            :icon="Right"
-          />
-        </button>
+          <button
+            type="button"
+            class="ud-navigation-menu__option"
+            :class="{ 'is-active': model === item.key }"
+            @mouseenter="onPanelOptionEnter(item, $event)"
+            @click="onPanelOptionClick(item, $event)"
+          >
+            <span class="ud-navigation-menu__option-label">{{ item.label }}</span>
+            <span
+              v-if="item.badge"
+              class="ud-navigation-menu__badge"
+            >{{ item.badge }}</span>
+            <ParkIcon
+              v-if="item.children?.length"
+              class="ud-navigation-menu__option-arrow"
+              :icon="Right"
+            />
+          </button>
+          <div
+            v-if="actionsOf(item).length"
+            class="ud-navigation-menu__panel-actions"
+          >
+            <button
+              v-for="action in actionsOf(item)"
+              :key="action.key"
+              type="button"
+              class="ud-navigation-menu__panel-action"
+              :title="action.label"
+              :aria-label="action.label"
+              @click.stop="fireAction(item, action)"
+            >
+              <ParkIcon :icon="action.icon ?? More" />
+            </button>
+          </div>
+        </div>
       </div>
       <div
         v-if="subItems.length"
@@ -565,20 +771,91 @@ useEventListener(windowTarget, 'keydown', onKey)
         @mouseenter="cancelHover()"
         @mouseleave="hoverClose()"
       >
-        <button
+        <div
           v-for="item in subItems"
           :key="item.key"
-          type="button"
-          class="ud-navigation-menu__option"
-          :class="{ 'is-active': model === item.key }"
-          @click="select(item.key)"
+          class="ud-navigation-menu__panel-row"
+          :class="{ 'has-actions': actionsOf(item).length > 0 }"
         >
-          <span class="ud-navigation-menu__option-label">{{ item.label }}</span>
-          <span
-            v-if="item.badge"
-            class="ud-navigation-menu__badge"
-          >{{ item.badge }}</span>
-        </button>
+          <button
+            type="button"
+            class="ud-navigation-menu__option"
+            :class="{ 'is-active': model === item.key }"
+            @mouseenter="onSubOptionEnter(item, $event)"
+            @click="onSubOptionClick(item, $event)"
+          >
+            <span class="ud-navigation-menu__option-label">{{ item.label }}</span>
+            <span
+              v-if="item.badge"
+              class="ud-navigation-menu__badge"
+            >{{ item.badge }}</span>
+            <ParkIcon
+              v-if="item.children?.length"
+              class="ud-navigation-menu__option-arrow"
+              :icon="Right"
+            />
+          </button>
+          <div
+            v-if="actionsOf(item).length"
+            class="ud-navigation-menu__panel-actions"
+          >
+            <button
+              v-for="action in actionsOf(item)"
+              :key="action.key"
+              type="button"
+              class="ud-navigation-menu__panel-action"
+              :title="action.label"
+              :aria-label="action.label"
+              @click.stop="fireAction(item, action)"
+            >
+              <ParkIcon :icon="action.icon ?? More" />
+            </button>
+          </div>
+        </div>
+      </div>
+      <div
+        v-if="thirdItems.length"
+        ref="third-panel"
+        class="ud-navigation-menu__panel ud-navigation-menu__panel--sub"
+        :style="thirdPanelStyle"
+        @mouseenter="cancelHover()"
+        @mouseleave="hoverClose()"
+      >
+        <div
+          v-for="item in thirdItems"
+          :key="item.key"
+          class="ud-navigation-menu__panel-row"
+          :class="{ 'has-actions': actionsOf(item).length > 0 }"
+        >
+          <button
+            type="button"
+            class="ud-navigation-menu__option"
+            :class="{ 'is-active': model === item.key }"
+            @click="select(item.key)"
+          >
+            <span class="ud-navigation-menu__option-label">{{ item.label }}</span>
+            <span
+              v-if="item.badge"
+              class="ud-navigation-menu__badge"
+            >{{ item.badge }}</span>
+          </button>
+          <div
+            v-if="actionsOf(item).length"
+            class="ud-navigation-menu__panel-actions"
+          >
+            <button
+              v-for="action in actionsOf(item)"
+              :key="action.key"
+              type="button"
+              class="ud-navigation-menu__panel-action"
+              :title="action.label"
+              :aria-label="action.label"
+              @click.stop="fireAction(item, action)"
+            >
+              <ParkIcon :icon="action.icon ?? More" />
+            </button>
+          </div>
+        </div>
       </div>
     </Teleport>
   </nav>

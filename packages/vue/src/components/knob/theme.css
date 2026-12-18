@@ -1,0 +1,90 @@
+.ud-knob {
+  --ud-knob-size: 80px;
+  --ud-knob-track: var(--ud-color-border-muted);
+  --ud-knob-fill: var(--ud-color-brand);
+  --ud-knob-stroke-width: 8;
+  --ud-knob-value-color: var(--ud-color-text);
+
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--ud-radius-full);
+  color: var(--ud-knob-value-color);
+  font-family: var(--ud-font-family);
+  outline: none;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.ud-knob:focus-visible {
+  outline: 2px solid var(--ud-color-focus-ring);
+  outline-offset: var(--ud-space-2);
+}
+
+.ud-knob--dragging {
+  cursor: grabbing;
+}
+
+.ud-knob__dial {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--ud-knob-size);
+  height: var(--ud-knob-size);
+}
+
+.ud-knob__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.ud-knob__track,
+.ud-knob__progress {
+  fill: none;
+  stroke-width: var(--ud-knob-stroke-width);
+  stroke-linecap: round;
+}
+
+.ud-knob__track {
+  stroke: var(--ud-knob-track);
+}
+
+.ud-knob__progress {
+  stroke: var(--ud-knob-fill);
+}
+
+.ud-knob__thumb {
+  fill: var(--ud-color-bg-surface);
+  stroke: var(--ud-knob-fill);
+  stroke-width: var(--ud-icon-stroke-width);
+}
+
+.ud-knob__value {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ud-knob-value-color);
+  font-size: var(--ud-font-size-h4);
+  font-weight: var(--ud-font-weight-medium);
+  line-height: var(--ud-line-h4);
+  pointer-events: none;
+}
+
+.ud-knob--disabled {
+  --ud-knob-fill: var(--ud-color-text-disabled);
+  --ud-knob-track: var(--ud-color-border-muted);
+  --ud-knob-value-color: var(--ud-color-text-disabled);
+
+  cursor: not-allowed;
+}
+
+.ud-knob--disabled .ud-knob__thumb {
+  stroke: var(--ud-color-text-disabled);
+}

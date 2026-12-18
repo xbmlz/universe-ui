@@ -1,16 +1,19 @@
 <script setup lang="ts">
+import type { InputSize, InputVariant } from './types'
 import { CloseOne } from '@icon-park/vue-next'
 import { computed, inject, onBeforeUnmount, onMounted, shallowRef, useId, useTemplateRef } from 'vue'
+import { useComponentSize, useLocale } from '../../config'
 import ParkIcon from '../../internal/park-icon.vue'
 import { INPUT_GROUP } from './context'
 
 const {
   type = 'text',
-  size = 'md',
+  size,
   disabled = false,
   readonly = false,
   error = false,
   required = false,
+  variant,
   borderless = false,
   clearable = false,
   label,
@@ -18,11 +21,13 @@ const {
   message,
 } = defineProps<{
   type?: 'text' | 'password'
-  size?: 'sm' | 'md' | 'lg'
+  size?: InputSize
   disabled?: boolean
   readonly?: boolean
   error?: boolean
   required?: boolean
+  /** Field chrome; `borderless` is kept as a deprecated shorthand for `variant="borderless"`. */
+  variant?: InputVariant
   borderless?: boolean
   clearable?: boolean
   label?: string
@@ -30,10 +35,26 @@ const {
   message?: string
 }>()
 
+const emit = defineEmits<{
+  /** The value was committed by the browser: focus left or Enter was pressed. */
+  change: [value: string]
+  /** The value was emptied through the clear button. */
+  clear: []
+}>()
+
 const model = defineModel<string>({ default: '' })
 
 const group = inject(INPUT_GROUP, undefined)
-const resolvedSize = computed(() => group?.size.value ?? size)
+// `borderless` predates `variant`; it stays as a shorthand for variant="borderless".
+const resolvedVariant = computed<InputVariant>(() => variant ?? (borderless
+  ? 'borderless'
+  : 'default'))
+const locale = useLocale()
+const resolvedSize = useComponentSize('Input', {
+  local: () => size,
+  context: group?.size,
+  fallback: 'md',
+})
 const resolvedDisabled = computed(() => disabled || (group?.disabled.value ?? false))
 const resolvedReadonly = computed(() => readonly || (group?.readonly.value ?? false))
 const resolvedError = computed(() => error || (group?.error.value ?? false))
@@ -81,9 +102,15 @@ function focus() {
 function clear() {
   model.value = ''
   fieldRef.value?.focus()
+  emit('change', '')
+  emit('clear')
 }
 
-defineExpose({ focus })
+function onChange() {
+  emit('change', model.value)
+}
+
+defineExpose({ focus, clear })
 </script>
 
 <template>
@@ -95,7 +122,8 @@ defineExpose({ focus })
         'ud-input--error': resolvedError,
         'ud-input--disabled': resolvedDisabled,
         'ud-input--readonly': resolvedReadonly,
-        'ud-input--borderless': borderless,
+        'ud-input--borderless': resolvedVariant === 'borderless',
+        'ud-input--underline': resolvedVariant === 'underline',
       },
     ]"
     :style="$slots['addon-before'] || $slots['addon-after'] ? { '--ud-input-field-min': addonFloor } : undefined"
@@ -137,6 +165,7 @@ defineExpose({ focus })
           :required="required"
           :aria-invalid="resolvedError || undefined"
           :aria-describedby="message ? `${inputId}-message` : undefined"
+          @change="onChange"
         >
         <span
           v-if="(clearable && !resolvedDisabled && !resolvedReadonly && model) || $slots.suffix"
@@ -146,7 +175,7 @@ defineExpose({ focus })
             v-if="clearable && !resolvedDisabled && !resolvedReadonly && model"
             type="button"
             class="ud-input__clear"
-            aria-label="清除"
+            :aria-label="locale.common.clear"
             @mousedown.prevent
             @click="clear"
           >

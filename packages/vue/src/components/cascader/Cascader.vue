@@ -4,6 +4,7 @@ import type { CascaderOption } from './types'
 import { Check, Close, CloseOne, Down, Right, Up } from '@icon-park/vue-next'
 import { useEventListener } from '@vueuse/core'
 import { computed, inject, nextTick, onMounted, shallowRef, useTemplateRef } from 'vue'
+import { useComponentSize, useLocale } from '../../config'
 import CheckBox from '../../internal/check-box.vue'
 import ParkIcon from '../../internal/park-icon.vue'
 import { placePanel } from '../../internal/placement'
@@ -25,14 +26,14 @@ const {
   changeOnSelect = false,
   showPath = false,
   separator = '/',
-  size = 'md',
+  size,
   disabled = false,
   readonly = false,
   error = false,
   required = false,
   clearable = false,
   label,
-  placeholder = '请选择',
+  placeholder,
   message,
 } = defineProps<{
   options: CascaderOption[]
@@ -51,10 +52,25 @@ const {
   message?: string
 }>()
 
+const emit = defineEmits<{
+  /** A user interaction changed the value (not a programmatic model write). */
+  change: [value: string | string[] | null]
+  /** The value was emptied through the clear button. */
+  clear: []
+  /** The panel opened or closed. */
+  visibleChange: [open: boolean]
+}>()
+
 const model = defineModel<string | string[] | null>({ default: null })
 
 const group = inject(INPUT_GROUP, undefined)
-const resolvedSize = computed(() => group?.size.value ?? size)
+const locale = useLocale()
+const resolvedPlaceholder = computed(() => placeholder ?? locale.value.select.placeholder)
+const resolvedSize = useComponentSize('Cascader', {
+  local: () => size,
+  context: group?.size,
+  fallback: 'md',
+})
 const resolvedDisabled = computed(() => disabled || (group?.disabled.value ?? false))
 const resolvedReadonly = computed(() => readonly || (group?.readonly.value ?? false))
 const resolvedError = computed(() => error || (group?.error.value ?? false))
@@ -120,9 +136,14 @@ const display = computed(() => {
 const showClear = computed(() => clearable && selectedValues.value.length > 0 && !resolvedDisabled.value && !resolvedReadonly.value)
 const hasTags = computed(() => multiple && displayValues.value.length > 0)
 
+/** Defaults to true; a parent marked false only expands and is never the result. */
+function isSelectable(option: CascaderOption) {
+  return option.selectable !== false
+}
+
 /** Base multi-select only lets a leaf be picked; any-level multi adds parent checkboxes. */
 function showCheckbox(option: CascaderOption) {
-  return multiple && (!option.children?.length || changeOnSelect)
+  return multiple && (!option.children?.length || changeOnSelect) && isSelectable(option)
 }
 
 function checkOn(option: CascaderOption) {
@@ -180,11 +201,15 @@ function openPanel() {
     activePath.value = indices
   }
   open.value = true
+  emit('visibleChange', true)
   nextTick(place)
 }
 
 function closePanel() {
+  if (!open.value)
+    return
   open.value = false
+  emit('visibleChange', false)
 }
 
 function toggle() {
@@ -208,13 +233,19 @@ useEventListener(windowTarget, 'scroll', place, { capture: true, passive: true }
 useEventListener(windowTarget, 'resize', place)
 
 function toggleValue(option: CascaderOption) {
+  if (!isSelectable(option))
+    return
   if (multiple) {
-    model.value = selectedValues.value.includes(option.value)
+    const next = selectedValues.value.includes(option.value)
       ? selectedValues.value.filter(value => value !== option.value)
       : [...selectedValues.value, option.value]
+    model.value = next
+    emit('change', next)
     return
   }
   model.value = option.value
+  // defineModel reflects the new value only after the parent re-renders.
+  emit('change', option.value)
 }
 
 /** Checking an any-level parent unions or removes its whole subtree. */
@@ -224,7 +255,7 @@ function toggleCheck(option: CascaderOption) {
   if (option.children?.length) {
     const checked = subtreeState(option, selectedValues.value) !== 'checked'
     const values = collectValues(option)
-    model.value = checked
+    const next = checked
       ? [
           ...new Set([
             ...selectedValues.value,
@@ -232,6 +263,8 @@ function toggleCheck(option: CascaderOption) {
           ]),
         ]
       : selectedValues.value.filter(value => !values.includes(value))
+    model.value = next
+    emit('change', next)
     return
   }
   toggleValue(option)
@@ -251,6 +284,9 @@ function onOption(option: CascaderOption, index: number, column: number) {
       toggleValue(option)
     return
   }
+  // A non-selectable leaf still expands the path but is never written to the model.
+  if (!isSelectable(option))
+    return
   toggleValue(option)
   if (!multiple && !changeOnSelect)
     closePanel()
@@ -275,19 +311,21 @@ function removeValue(value: string) {
   if (resolvedDisabled.value || resolvedReadonly.value)
     return
   const option = findOptionPath(options, value)?.at(-1)
-  if (changeOnSelect && option?.children?.length) {
-    const values = collectValues(option)
-    model.value = selectedValues.value.filter(item => !values.includes(item))
-    return
-  }
-  model.value = selectedValues.value.filter(item => item !== value)
+  const next = changeOnSelect && option?.children?.length
+    ? selectedValues.value.filter(item => !collectValues(option).includes(item))
+    : selectedValues.value.filter(item => item !== value)
+  model.value = next
+  emit('change', next)
 }
 
 function clear(event: MouseEvent) {
   event.stopPropagation()
-  model.value = multiple
+  const next = multiple
     ? []
     : null
+  model.value = next
+  emit('change', next)
+  emit('clear')
 }
 </script>
 
@@ -323,8 +361,8 @@ function clear(event: MouseEvent) {
         role="combobox"
         :tabindex="resolvedDisabled ? -1 : 0"
         :aria-expanded="open"
-        :aria-disabled="resolvedDisabled || undefined"
-        :aria-invalid="resolvedError || undefined"
+        :aria-disabled="resolvedDisabled ? 'true' : undefined"
+        :aria-invalid="resolvedError ? 'true' : undefined"
         @click="toggle"
         @keydown.enter.prevent="toggle"
         @keydown.space.prevent="toggle"
@@ -334,7 +372,7 @@ function clear(event: MouseEvent) {
           v-if="!hasTags"
           class="ud-cascader__value"
           :class="{ 'is-placeholder': !selectedValues.length }"
-        >{{ display || placeholder }}</span>
+        >{{ display || resolvedPlaceholder }}</span>
         <span
           v-else
           class="ud-cascader__tags"
@@ -349,7 +387,7 @@ function clear(event: MouseEvent) {
               v-if="!resolvedDisabled && !resolvedReadonly"
               type="button"
               class="ud-cascader__tag-remove"
-              :aria-label="`移除${labelOf(value)}`"
+              :aria-label="locale.select.remove(labelOf(value))"
               @click.stop="removeValue(value)"
             >
               <ParkIcon :icon="Close" />
@@ -361,7 +399,7 @@ function clear(event: MouseEvent) {
             v-if="showClear"
             type="button"
             class="ud-cascader__clear"
-            aria-label="清除"
+            :aria-label="locale.common.clear"
             @click="clear"
           >
             <ParkIcon

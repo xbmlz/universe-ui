@@ -2,6 +2,7 @@
 import type { AvatarGroupPerson } from './types'
 import { More } from '@icon-park/vue-next'
 import { computed, onBeforeUnmount, onMounted, provide, shallowRef, useTemplateRef, watch } from 'vue'
+import { useLocale } from '../../config'
 import ParkIcon from '../../internal/park-icon.vue'
 import { Dropdown } from '../dropdown'
 import Avatar from './Avatar.vue'
@@ -13,6 +14,7 @@ const { size = 32, max = 5 } = defineProps<{
 }>()
 
 const emit = defineEmits<{ more: [event: MouseEvent] }>()
+const locale = useLocale()
 
 provide(AVATAR_GROUP, {
   size: () => size,
@@ -91,7 +93,7 @@ function onMore(event: MouseEvent) {
       <button
         type="button"
         class="ud-avatar-group__more"
-        :aria-label="`还有 ${rest} 人`"
+        :aria-label="locale.avatar.more(rest)"
         @click="onMore"
       >
         <ParkIcon

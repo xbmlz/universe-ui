@@ -45,9 +45,10 @@ Visual specification: `design`. Implemented colours and metrics:
   Component CSS is global, not `<style scoped>`, and uses tokens rather than raw colours.
 - Icons come from IconPark through `packages/vue/src/internal/park-icon.vue`
   (default size `1em`). Do not add an icons package.
-- Ask before adding any dependency. Time uses dayjs, tables use TanStack Table,
-  form validation uses Zod. Those three still need a yes before install.
-  Approved so far: `vitest` for tests, `@vueuse/core` for browser listeners.
+- Ask before adding any dependency. Time uses dayjs and tables use TanStack Table;
+  both still need a yes before install. Form validation is built into `Form`
+  with rule objects and needs no validation dependency. Approved so far:
+  `vitest` for tests, `@vueuse/core` for browser listeners.
 - Tests are `packages/vue/src/**/*.test.ts`, next to the module they cover, run
   with `pnpm test` in a node environment. Cover the plain-TS helpers there; a
   `.vue` test would need a DOM environment that is not set up yet.

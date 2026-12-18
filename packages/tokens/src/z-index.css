@@ -1,0 +1,15 @@
+:root {
+  /*
+   * Layering baseline. Overlay components currently allocate layers in JS with
+   * nextLayerZ(); these names give custom compositions a shared scale.
+   */
+  --ud-z-base: 0;
+  --ud-z-raised: 10;
+  --ud-z-sticky: 100;
+  --ud-z-dropdown: 1000;
+  --ud-z-popover: 1100;
+  --ud-z-overlay: 1200;
+  --ud-z-modal: 1300;
+  --ud-z-toast: 1400;
+  --ud-z-tooltip: 1500;
+}

@@ -1,6 +1,7 @@
 .ud-spin {
   /*
-   * Specified sizes 14 / 24 / 40 and a 14px Regular N600 description.
+   * Specified sizes 24 / 40 (loading.md calls 24 both 小尺寸 and 中尺寸)
+   * and a 14px Regular N600 description.
    * Measured at 2x: ring outer diameter 80% of the box, stroke 10%, a gap of about 107°.
    * Description gaps from the callouts: 0 / 4 / 12 below, 8 beside.
    */
@@ -17,11 +18,6 @@
   font-size: var(--ud-font-size-body);
   line-height: var(--ud-line-body);
   vertical-align: middle;
-}
-
-.ud-spin--sm {
-  --ud-spin-size: 14px;
-  --ud-spin-gap: 0px;
 }
 
 .ud-spin--lg {

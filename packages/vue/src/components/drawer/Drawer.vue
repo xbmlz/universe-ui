@@ -4,6 +4,7 @@ import type { DrawerAction, DrawerCloseReason, DrawerFooterAlign, DrawerHeaderSi
 import { Close, Down } from '@icon-park/vue-next'
 import { useEventListener } from '@vueuse/core'
 import { computed, nextTick, onBeforeUnmount, onMounted, shallowRef, useSlots, useTemplateRef, watch } from 'vue'
+import { useComponentSize, useLocale } from '../../config'
 import ParkIcon from '../../internal/park-icon.vue'
 import Button from '../button/Button.vue'
 import { lockScroll, nextDialogId, nextLayerZ, unlockScroll } from '../dialog/scroll-lock'
@@ -13,7 +14,7 @@ import DropdownItem from '../dropdown/DropdownItem.vue'
 const {
   title = '',
   description = '',
-  size = 'sm',
+  size,
   width,
   headerSize,
   mode = 'overlay',
@@ -53,6 +54,12 @@ const {
 }>()
 
 const emit = defineEmits<{ ok: [], cancel: [], close: [reason: DrawerCloseReason] }>()
+const locale = useLocale()
+const resolvedSize = useComponentSize('Drawer', {
+  local: () => size,
+  allowGlobal: false,
+  fallback: 'sm',
+})
 const open = defineModel<boolean>('open', { default: false })
 const slots = useSlots()
 
@@ -91,7 +98,7 @@ const panelStyle = computed(() =>
       },
 )
 const panelClass = computed(() => [
-  `ud-drawer--${size}`,
+  `ud-drawer--${resolvedSize.value}`,
   `ud-drawer--${resolvedMode.value}`,
   headerSize && `ud-drawer--header-${headerSize}`,
   {
@@ -274,7 +281,7 @@ function onMoreAction(command: string | undefined) {
                 >
                   <span class="ud-drawer__action">
                     <Button type="text">
-                      更多
+                      {{ locale.common.more }}
                       <ParkIcon
                         class="ud-drawer__more-caret"
                         :icon="Down"
@@ -298,7 +305,7 @@ function onMoreAction(command: string | undefined) {
                   v-if="closable"
                   type="button"
                   class="ud-drawer__close"
-                  aria-label="关闭"
+                  :aria-label="locale.common.close"
                   @click="dismiss('close')"
                 >
                   <ParkIcon :icon="Close" />

@@ -10,13 +10,13 @@
  */
 .ud-stepper {
   --ud-stepper-width: 160px;
-  --ud-stepper-height: 32px;
+  --ud-stepper-height: var(--ud-control-height-md);
   --ud-stepper-btn-width: 40px;
   --ud-stepper-radius: var(--ud-radius-s);
-  --ud-stepper-icon-size: 16px;
+  --ud-stepper-icon-size: var(--ud-icon-size-xs);
   --ud-stepper-font-size: var(--ud-font-size-body);
   --ud-stepper-line-height: var(--ud-line-body);
-  --ud-stepper-bg: var(--ud-color-bg-white);
+  --ud-stepper-bg: var(--ud-color-bg-surface);
   --ud-stepper-border: var(--ud-color-border-strong);
   --ud-stepper-color: var(--ud-color-text);
   --ud-stepper-btn-color: var(--ud-color-icon-secondary);
@@ -46,11 +46,11 @@
 }
 
 .ud-stepper--sm {
-  --ud-stepper-height: 28px;
+  --ud-stepper-height: var(--ud-control-height-sm);
 }
 
 .ud-stepper--lg {
-  --ud-stepper-height: 40px;
+  --ud-stepper-height: var(--ud-control-height-lg);
 }
 
 .ud-stepper__control {
@@ -58,7 +58,7 @@
   display: flex;
   align-items: stretch;
   height: var(--ud-stepper-height);
-  border: 1px solid var(--ud-stepper-border);
+  border: var(--ud-border-width) solid var(--ud-stepper-border);
   border-radius: var(--ud-stepper-radius);
   background: var(--ud-stepper-bg);
 }
@@ -71,7 +71,7 @@
   height: calc(100% + 2px);
   margin: -1px 0;
   padding: 0 4px;
-  border: 1px solid var(--ud-stepper-border);
+  border: var(--ud-border-width) solid var(--ud-stepper-border);
   background: transparent;
   color: var(--ud-stepper-color);
   font: inherit;

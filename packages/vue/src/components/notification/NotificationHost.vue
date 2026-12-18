@@ -10,7 +10,7 @@ const target = computed(() => config.value.container ?? 'body')
 <template>
   <Teleport
     :to="target"
-    :disabled="!config.value.container"
+    :disabled="!config.container"
   >
     <TransitionGroup
       name="ud-notification"

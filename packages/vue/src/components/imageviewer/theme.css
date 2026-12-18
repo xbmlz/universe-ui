@@ -2,7 +2,10 @@
  * Specified in imageviewer.md: the mask is 80% black over the whole window, the
  * image fills the area but never exceeds 1:1 unless the user zooms in, the toolbar
  * is split into three groups by dividers, and modal viewers always carry a close
- * button. Toolbar metrics and the 24px padding are inferred.
+ * button. Dialog mode follows the native window: 720 x 490 by default, 540 x 400
+ * minimum, capped to the viewport minus 64px, a standard close button in the title
+ * bar, the toolbar in the title bar, and a draggable header. Toolbar metrics are
+ * inferred.
  */
 .ud-imageviewer {
   --ud-imageviewer-mask: rgb(0 0 0 / 80%);
@@ -15,6 +18,63 @@
   display: flex;
   flex-direction: column;
   background: var(--ud-imageviewer-mask);
+}
+
+.ud-imageviewer__panel {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.ud-imageviewer--dialog {
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 32px;
+  background: var(--ud-color-mask);
+}
+
+.ud-imageviewer--dialog .ud-imageviewer__panel {
+  --ud-imageviewer-dialog-width: 720px;
+  --ud-imageviewer-dialog-height: 490px;
+
+  flex: none;
+  width: var(--ud-imageviewer-dialog-width);
+  height: var(--ud-imageviewer-dialog-height);
+  min-width: min(540px, calc(100vw - 64px));
+  min-height: min(400px, calc(100vh - 64px));
+  max-width: calc(100vw - 64px);
+  max-height: calc(100vh - 64px);
+  overflow: hidden;
+  background: var(--ud-color-bg-2);
+  border-radius: var(--ud-radius-m);
+  box-shadow: var(--ud-shadow-down-s5);
+  color: var(--ud-color-text);
+}
+
+.ud-imageviewer__header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: flex-end;
+  box-sizing: border-box;
+  height: 48px;
+  padding: 0 16px;
+  cursor: grab;
+  user-select: none;
+}
+
+.ud-imageviewer__header.is-dragging {
+  cursor: grabbing;
+}
+
+.ud-imageviewer--dialog .ud-imageviewer__stage {
+  margin: 0 16px 16px;
+  background: var(--ud-color-bg-surface);
+  border-radius: var(--ud-radius-s);
 }
 
 .ud-imageviewer__stage {
@@ -40,7 +100,7 @@
   max-width: none;
   max-height: none;
   transform-origin: center;
-  transition: transform 0.2s ease;
+  transition: transform var(--ud-motion-duration-base) var(--ud-motion-ease-default);
 }
 
 .ud-imageviewer__placeholder {
@@ -50,6 +110,10 @@
   color: var(--ud-color-white-a60);
   font-size: var(--ud-font-size-body);
   transform: translate(-50%, -50%);
+}
+
+.ud-imageviewer--dialog .ud-imageviewer__placeholder {
+  color: var(--ud-color-text-secondary);
 }
 
 .ud-imageviewer__toolbar {
@@ -67,6 +131,17 @@
   transform: translateX(-50%);
 }
 
+.ud-imageviewer--dialog .ud-imageviewer__toolbar {
+  top: 4px;
+  bottom: auto;
+  left: 16px;
+  height: 40px;
+  padding: 0 8px;
+  background: transparent;
+  color: var(--ud-color-text);
+  transform: none;
+}
+
 .ud-imageviewer__group {
   display: flex;
   align-items: center;
@@ -77,6 +152,10 @@
   width: 1px;
   height: 20px;
   background: var(--ud-color-white-a30);
+}
+
+.ud-imageviewer--dialog .ud-imageviewer__divider {
+  background: var(--ud-color-border-card);
 }
 
 .ud-imageviewer__button {
@@ -107,6 +186,18 @@
 .ud-imageviewer__button:disabled {
   color: var(--ud-color-white-a30);
   cursor: not-allowed;
+}
+
+.ud-imageviewer--dialog .ud-imageviewer__button:hover {
+  background: var(--ud-color-bg-3);
+}
+
+.ud-imageviewer--dialog .ud-imageviewer__button:active {
+  background: var(--ud-color-border-card);
+}
+
+.ud-imageviewer--dialog .ud-imageviewer__button:disabled {
+  color: var(--ud-color-text-disabled);
 }
 
 .ud-imageviewer__count {

@@ -1,0 +1,210 @@
+.ud-speed-dial {
+  --ud-speed-dial-size: var(--ud-control-height-xl);
+  --ud-speed-dial-action-size: var(--ud-control-height-lg);
+  --ud-speed-dial-icon-size: var(--ud-icon-size-md);
+  --ud-speed-dial-action-icon-size: var(--ud-icon-size-xs);
+  --ud-speed-dial-gap: var(--ud-space-3);
+  --ud-speed-dial-offset: var(--ud-space-5);
+
+  position: relative;
+  box-sizing: border-box;
+  display: inline-flex;
+  color: var(--ud-color-text);
+  font-family: var(--ud-font-family);
+  font-size: var(--ud-font-size-body);
+  line-height: var(--ud-line-body);
+}
+
+.ud-speed-dial--sm {
+  --ud-speed-dial-size: var(--ud-control-height-lg);
+  --ud-speed-dial-action-size: var(--ud-control-height-md);
+  --ud-speed-dial-icon-size: var(--ud-icon-size-sm);
+}
+
+.ud-speed-dial--fixed {
+  position: fixed;
+  z-index: var(--ud-z-raised);
+}
+
+.ud-speed-dial--fixed.ud-speed-dial--bottom-right {
+  right: var(--ud-speed-dial-offset);
+  bottom: var(--ud-speed-dial-offset);
+}
+
+.ud-speed-dial--fixed.ud-speed-dial--bottom-left {
+  bottom: var(--ud-speed-dial-offset);
+  left: var(--ud-speed-dial-offset);
+}
+
+.ud-speed-dial--fixed.ud-speed-dial--top-right {
+  top: var(--ud-speed-dial-offset);
+  right: var(--ud-speed-dial-offset);
+}
+
+.ud-speed-dial--fixed.ud-speed-dial--top-left {
+  top: var(--ud-speed-dial-offset);
+  left: var(--ud-speed-dial-offset);
+}
+
+.ud-speed-dial__trigger {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--ud-speed-dial-size);
+  height: var(--ud-speed-dial-size);
+  padding: 0;
+  border: 0;
+  border-radius: var(--ud-radius-full);
+  background: var(--ud-color-brand);
+  box-shadow: var(--ud-shadow-down-s3);
+  color: var(--ud-color-text-inverse);
+  font-size: var(--ud-speed-dial-icon-size);
+  line-height: 0;
+  outline: none;
+  cursor: pointer;
+  transition:
+    background var(--ud-motion-duration-fast) var(--ud-motion-ease-default),
+    transform var(--ud-motion-duration-fast) var(--ud-motion-ease-out);
+}
+
+.ud-speed-dial__trigger:hover:not(:disabled) {
+  background: var(--ud-color-brand-hover);
+}
+
+.ud-speed-dial__trigger:active:not(:disabled) {
+  background: var(--ud-color-brand-pressed);
+}
+
+.ud-speed-dial__trigger:focus-visible {
+  outline: 2px solid var(--ud-color-focus-ring);
+  outline-offset: var(--ud-space-1);
+}
+
+.ud-speed-dial__trigger .ud-park {
+  transition: transform var(--ud-motion-duration-base) var(--ud-motion-ease-standard);
+}
+
+.ud-speed-dial--open .ud-speed-dial__trigger .ud-park {
+  transform: rotate(45deg);
+}
+
+.ud-speed-dial__trigger:disabled {
+  background: var(--ud-color-text-disabled);
+  cursor: not-allowed;
+}
+
+.ud-speed-dial__actions {
+  position: absolute;
+  display: flex;
+  gap: var(--ud-speed-dial-gap);
+}
+
+.ud-speed-dial--up .ud-speed-dial__actions {
+  bottom: calc(100% + var(--ud-speed-dial-gap));
+  left: 50%;
+  flex-direction: column-reverse;
+  align-items: center;
+  transform: translateX(-50%);
+}
+
+.ud-speed-dial--down .ud-speed-dial__actions {
+  top: calc(100% + var(--ud-speed-dial-gap));
+  left: 50%;
+  flex-direction: column;
+  align-items: center;
+  transform: translateX(-50%);
+}
+
+.ud-speed-dial--left .ud-speed-dial__actions {
+  top: 50%;
+  right: calc(100% + var(--ud-speed-dial-gap));
+  flex-direction: row-reverse;
+  align-items: center;
+  transform: translateY(-50%);
+}
+
+.ud-speed-dial--right .ud-speed-dial__actions {
+  top: 50%;
+  left: calc(100% + var(--ud-speed-dial-gap));
+  flex-direction: row;
+  align-items: center;
+  transform: translateY(-50%);
+}
+
+.ud-speed-dial__action-wrap {
+  position: relative;
+  flex: none;
+}
+
+.ud-speed-dial__action {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--ud-speed-dial-action-size);
+  height: var(--ud-speed-dial-action-size);
+  padding: 0;
+  border: var(--ud-border-width) solid var(--ud-color-border);
+  border-radius: var(--ud-radius-full);
+  background: var(--ud-color-bg-surface);
+  box-shadow: var(--ud-shadow-down-s2);
+  color: var(--ud-color-icon);
+  font-size: var(--ud-speed-dial-action-icon-size);
+  line-height: 0;
+  outline: none;
+  cursor: pointer;
+  transition:
+    background var(--ud-motion-duration-fast) var(--ud-motion-ease-default),
+    color var(--ud-motion-duration-fast) var(--ud-motion-ease-default);
+}
+
+.ud-speed-dial__action:hover:not(:disabled) {
+  background: var(--ud-color-fill-hover);
+  color: var(--ud-color-icon);
+}
+
+.ud-speed-dial__action:active:not(:disabled) {
+  background: var(--ud-color-fill-secondary-hover);
+}
+
+.ud-speed-dial__action:focus-visible {
+  outline: 2px solid var(--ud-color-focus-ring);
+  outline-offset: var(--ud-space-1);
+}
+
+.ud-speed-dial__action:disabled {
+  border-color: var(--ud-color-border-card);
+  background: var(--ud-color-fill-disabled);
+  color: var(--ud-color-icon-disabled);
+  cursor: not-allowed;
+}
+
+.ud-speed-dial__action-label {
+  position: absolute;
+  top: 50%;
+  right: calc(100% + var(--ud-space-3));
+  padding: 0 var(--ud-space-3);
+  border-radius: var(--ud-radius-xs);
+  background: var(--ud-color-bg-inverse);
+  color: var(--ud-color-text-on-inverse);
+  font-size: var(--ud-font-size-body-sm);
+  line-height: var(--ud-control-height-xs);
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(-50%);
+  transition: opacity var(--ud-motion-duration-fast) var(--ud-motion-ease-default);
+}
+
+.ud-speed-dial--left .ud-speed-dial__action-label {
+  right: auto;
+  left: calc(100% + var(--ud-space-3));
+}
+
+.ud-speed-dial__action:hover .ud-speed-dial__action-label,
+.ud-speed-dial__action:focus-visible .ud-speed-dial__action-label {
+  opacity: 1;
+  visibility: visible;
+}

@@ -11,6 +11,6 @@ alwaysApply: true
 
 - 时间：dayjs
 - 表格：TanStack Table
-- 表单校验：Zod
+- 表单校验：不引入第三方校验库，使用 `Form` 的 `rules`
 
 除此之外的库，先问过再用。

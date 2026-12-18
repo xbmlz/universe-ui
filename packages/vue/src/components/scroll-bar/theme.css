@@ -49,7 +49,7 @@
   width: var(--ud-scrollbar-track);
   border-radius: var(--ud-radius-full);
   opacity: 0;
-  transition: opacity 0.2s ease;
+  transition: opacity var(--ud-motion-duration-base) var(--ud-motion-ease-default);
 }
 
 .ud-scrollbar:hover .ud-scrollbar__track,
@@ -85,31 +85,39 @@
   display: block;
   box-sizing: border-box;
   border-radius: var(--ud-radius-full);
-  background: var(--ud-scrollbar-normal);
+  background: transparent;
   cursor: pointer;
 }
 
+.ud-scrollbar__thumb::before {
+  position: absolute;
+  inset: var(--ud-scrollbar-padding);
+  border-radius: inherit;
+  background: var(--ud-scrollbar-normal);
+  content: '';
+}
+
 .ud-scrollbar__track--vertical .ud-scrollbar__thumb {
-  top: var(--ud-scrollbar-padding);
-  right: var(--ud-scrollbar-padding);
-  left: var(--ud-scrollbar-padding);
+  top: 0;
+  right: 0;
+  left: 0;
   height: var(--ud-scrollbar-thumb);
   min-height: var(--ud-scrollbar-min);
 }
 
 .ud-scrollbar__track--horizontal .ud-scrollbar__thumb {
-  top: var(--ud-scrollbar-padding);
-  bottom: var(--ud-scrollbar-padding);
-  left: var(--ud-scrollbar-padding);
+  top: 0;
+  bottom: 0;
+  left: 0;
   width: var(--ud-scrollbar-thumb);
   min-width: var(--ud-scrollbar-min);
 }
 
-.ud-scrollbar__thumb:hover {
+.ud-scrollbar__thumb:hover::before {
   background: var(--ud-scrollbar-hover);
 }
 
-.ud-scrollbar__thumb:active {
+.ud-scrollbar__thumb:active::before {
   background: var(--ud-scrollbar-pressed);
 }
 
@@ -117,10 +125,11 @@
   --ud-scrollbar-track: 11px;
   --ud-scrollbar-thumb: 9px;
   --ud-scrollbar-padding: 1px;
+  --ud-scrollbar-border: var(--ud-color-white-a30);
 }
 
-.ud-scrollbar--styled .ud-scrollbar__thumb {
-  border: 1px solid var(--ud-color-white-a30);
+.ud-scrollbar--styled .ud-scrollbar__thumb::before {
+  border: var(--ud-border-width) solid var(--ud-scrollbar-border);
 }
 
 @media (prefers-reduced-motion: reduce) {

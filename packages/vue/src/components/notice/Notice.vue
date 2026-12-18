@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import type { NoticeAction, NoticeActionPlacement, NoticeAlign, NoticeType } from './types'
 import { Attention, CheckOne, Close, CloseOne, Info } from '@icon-park/vue-next'
-import { computed, useSlots, useTemplateRef } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, shallowRef, useSlots, useTemplateRef, watch } from 'vue'
+import { useLocale } from '../../config'
 import ParkIcon from '../../internal/park-icon.vue'
 import { Tooltip } from '../tooltip'
 
@@ -30,6 +31,9 @@ const {
 }>()
 
 const emit = defineEmits<{ close: [] }>()
+
+const locale = useLocale()
+
 const open = defineModel<boolean>('open', { default: true })
 const slots = useSlots()
 const contentRef = useTemplateRef<HTMLElement>('content')
@@ -51,6 +55,35 @@ const contentStyle = computed(() => maxLines
   ? { '-webkit-line-clamp': maxLines }
   : undefined)
 
+// notice.md:158 — when the text wraps, the actions move onto their own line even
+// without a title. CSS alone cannot detect wrapping, so measure the rendered content.
+const wrapped = shallowRef(false)
+let contentObserver: ResizeObserver | undefined
+
+function measureWrapped() {
+  const el = contentRef.value
+  if (!el) {
+    wrapped.value = false
+    return
+  }
+  const lineHeight = Number.parseFloat(getComputedStyle(el).lineHeight) || 0
+  wrapped.value = lineHeight > 0 && el.getBoundingClientRect().height > lineHeight * 1.5
+}
+
+onMounted(() => {
+  measureWrapped()
+  if (typeof ResizeObserver === 'undefined' || !contentRef.value)
+    return
+  contentObserver = new ResizeObserver(measureWrapped)
+  contentObserver.observe(contentRef.value)
+})
+onBeforeUnmount(() => contentObserver?.disconnect())
+watch([
+  hasTitle,
+  centered,
+  () => maxLines,
+], () => nextTick(measureWrapped), { flush: 'post' })
+
 function close() {
   open.value = false
   emit('close')
@@ -66,6 +99,7 @@ function close() {
       {
         'ud-notice--center': centered,
         'ud-notice--titled': hasTitle,
+        'ud-notice--wrapped': wrapped,
         'ud-notice--follow': actionPlacement === 'follow' || centered,
         'ud-notice--banner': banner,
         'ud-notice--closable': closable,
@@ -135,7 +169,7 @@ function close() {
       v-if="closable"
       type="button"
       class="ud-notice__close"
-      aria-label="关闭"
+      :aria-label="locale.common.close"
       @click="close"
     >
       <ParkIcon :icon="Close" />

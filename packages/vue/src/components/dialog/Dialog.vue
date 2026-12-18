@@ -3,6 +3,7 @@ import type { ButtonType } from '../button/types'
 import type { DialogCloseReason, DialogFooterDirection, DialogLevel, DialogSize, DialogType } from './types'
 import { Attention, CheckOne, Close, CloseOne, Info } from '@icon-park/vue-next'
 import { computed, nextTick, onBeforeUnmount, shallowRef, useSlots, useTemplateRef, watch } from 'vue'
+import { useComponentSize, useLocale } from '../../config'
 import ParkIcon from '../../internal/park-icon.vue'
 import Button from '../button/Button.vue'
 import { lockScroll, nextDialogId, nextLayerZ, unlockScroll } from './scroll-lock'
@@ -11,7 +12,7 @@ const {
   title = '',
   description = '',
   type,
-  size = 'sm',
+  size,
   level = 1,
   width,
   adaptive = false,
@@ -59,6 +60,12 @@ const {
 }>()
 
 const emit = defineEmits<{ ok: [], cancel: [], close: [reason: DialogCloseReason] }>()
+const locale = useLocale()
+const resolvedSize = useComponentSize('Dialog', {
+  local: () => size,
+  allowGlobal: false,
+  fallback: 'sm',
+})
 const open = defineModel<boolean>('open', { default: false })
 const slots = useSlots()
 
@@ -241,7 +248,7 @@ onBeforeUnmount(onAfterLeave)
           ref="panel"
           class="ud-dialog"
           :class="[
-            `ud-dialog--${size}`,
+            `ud-dialog--${resolvedSize}`,
             `ud-dialog--level-${level}`,
             {
               'ud-dialog--icon': hasIcon,
@@ -287,7 +294,7 @@ onBeforeUnmount(onAfterLeave)
               v-if="closable"
               type="button"
               class="ud-dialog__close"
-              aria-label="关闭"
+              :aria-label="locale.common.close"
               @click="dismiss('close')"
             >
               <ParkIcon :icon="Close" />

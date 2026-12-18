@@ -41,9 +41,9 @@
   justify-content: center;
   width: 28px;
   height: 28px;
-  border: 1px solid var(--ud-color-text-placeholder);
+  border: var(--ud-border-width) solid var(--ud-color-text-placeholder);
   border-radius: var(--ud-radius-full);
-  background: var(--ud-color-bg-white);
+  background: var(--ud-color-bg-surface);
   color: var(--ud-color-text-placeholder);
   font-size: var(--ud-font-size-body);
   line-height: 0;
@@ -62,7 +62,7 @@
 
 .ud-steps__item.is-finish .ud-steps__node {
   border-color: var(--ud-color-brand);
-  background: var(--ud-color-bg-white);
+  background: var(--ud-color-bg-surface);
   color: var(--ud-color-brand-text);
 }
 

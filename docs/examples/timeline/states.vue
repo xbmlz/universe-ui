@@ -13,6 +13,10 @@ import { Timeline, TimelineItem } from '@universe-ui/vue'
       status="process"
     />
     <TimelineItem
+      title="次要节点"
+      status="secondary"
+    />
+    <TimelineItem
       title="加载中"
       status="loading"
     />

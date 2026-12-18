@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { ProgressInfoPlacement, ProgressStatus, ProgressVariant } from './types'
 import { computed } from 'vue'
+import { useLocale } from '../../config'
 import { clampPercent, defaultInfoPlacement, progressInfo, showsInfo } from './value'
 
 const {
@@ -12,7 +13,7 @@ const {
   indeterminate = false,
   height,
   format,
-  label = '进度',
+  label,
 } = defineProps<{
   percent?: number
   variant?: ProgressVariant
@@ -25,6 +26,8 @@ const {
   label?: string
 }>()
 
+const locale = useLocale()
+const resolvedLabel = computed(() => label ?? locale.value.progress.label)
 const value = computed(() => clampPercent(percent))
 const info = computed(() => progressInfo(value.value, format))
 const placement = computed(() => defaultInfoPlacement(variant, infoPlacement))
@@ -56,7 +59,7 @@ const style = computed(() => ({
     :class="classes"
     :style="style"
     role="progressbar"
-    :aria-label="label"
+    :aria-label="resolvedLabel"
     aria-valuemin="0"
     aria-valuemax="100"
     :aria-valuenow="indeterminate ? undefined : value"

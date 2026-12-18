@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import type { InputSize } from './types'
 import { computed, nextTick, shallowRef, useTemplateRef } from 'vue'
+import { useComponentSize, useLocale } from '../../config'
 import { cellStates, cursorIndex } from './chars'
 
 const {
   length = 6,
-  size = 'md',
+  size,
   separatorAfter,
   mask = false,
   disabled = false,
@@ -25,7 +26,20 @@ const {
   message?: string
 }>()
 
+const emit = defineEmits<{
+  /** A user keystroke, paste or clear changed the value. */
+  change: [value: string]
+  /** The value was emptied through the exposed clear() or the clear button. */
+  clear: []
+}>()
+
 const model = defineModel<string>({ default: '' })
+
+const locale = useLocale()
+const resolvedSize = useComponentSize('InputChars', {
+  local: () => size,
+  fallback: 'md',
+})
 
 const rootRef = useTemplateRef<HTMLElement>('root')
 const focused = shallowRef(false)
@@ -103,6 +117,7 @@ function onKeydown(event: KeyboardEvent) {
     event.preventDefault()
     const nextValue = model.value.slice(0, -1)
     model.value = nextValue
+    emit('change', nextValue)
     focusFrom(event, nextValue.length)
     return
   }
@@ -116,6 +131,7 @@ function onKeydown(event: KeyboardEvent) {
       return
     const nextValue = (model.value + event.key).slice(0, length)
     model.value = nextValue
+    emit('change', nextValue)
     focusFrom(event, Math.min(nextValue.length, length - 1))
   }
 }
@@ -128,6 +144,7 @@ function onPaste(event: ClipboardEvent) {
   if (!digits)
     return
   model.value = digits
+  emit('change', digits)
   focusFrom(event, Math.min(digits.length, length - 1))
 }
 
@@ -137,6 +154,8 @@ function focus() {
 
 function clear() {
   model.value = ''
+  emit('change', '')
+  emit('clear')
   focusAt(0)
 }
 
@@ -148,7 +167,7 @@ defineExpose({ focus, clear })
     ref="root"
     class="ud-input-otp"
     :class="[
-      `ud-input-otp--${size}`,
+      `ud-input-otp--${resolvedSize}`,
       {
         'ud-input-otp--error': error,
         'ud-input-otp--disabled': disabled,
@@ -189,7 +208,7 @@ defineExpose({ focus, clear })
           autocomplete="one-time-code"
           maxlength="1"
           :disabled="disabled"
-          :aria-label="`第 ${index + 1} 位`"
+          :aria-label="locale.inputChars.digit(index + 1)"
           @mousedown="onCellMouseDown($event, index)"
           @keydown="onKeydown"
           @paste="onPaste"

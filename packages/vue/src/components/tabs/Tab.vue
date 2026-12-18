@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import type { TabValue } from './types'
 import { Close } from '@icon-park/vue-next'
-import { computed, inject, onBeforeUnmount, onMounted, shallowRef, useTemplateRef, watch } from 'vue'
+import { computed, inject, nextTick, onBeforeUnmount, onMounted, shallowRef, useTemplateRef, watch } from 'vue'
+import { useLocale } from '../../config'
 import ParkIcon from '../../internal/park-icon.vue'
+import { Tooltip } from '../tooltip'
 import { TABS } from './context'
 
 const { value, disabled = false, badge = false, closable = false } = defineProps<{
@@ -16,6 +18,7 @@ const { value, disabled = false, badge = false, closable = false } = defineProps
 
 const emit = defineEmits<{ close: [] }>()
 const tabs = inject(TABS, null)
+const locale = useLocale()
 /*
  * A bare `badge` attribute reaches the component as "" because the prop's type
  * union starts with String. Treat that as the dot shorthand; `0` stays a count.
@@ -25,6 +28,26 @@ const isDotBadge = computed(() => badge === true || badge === '')
 const selected = computed(() => tabs?.model.value === value)
 const button = useTemplateRef<HTMLButtonElement>('button')
 const host = shallowRef<HTMLElement | null>(null)
+const labelText = shallowRef('')
+
+// Only the selected tab is tab-focusable, or the first enabled tab when nothing
+// is selected (docs/components/tabs.md roving tabindex contract).
+const focusable = computed(() => {
+  if (!tabs)
+    return 0
+  // A non-null model that matches no tab counts as "nothing selected", so the
+  // first enabled tab still gets Tab focus.
+  const hasSelected = tabs.items.some(item => item.value === tabs.model.value)
+  if (tabs.model.value != null && hasSelected) {
+    return selected.value
+      ? 0
+      : -1
+  }
+  const first = tabs.items.find(item => !item.disabled() && !item.host.value?.hidden)
+  return first?.value === value
+    ? 0
+    : -1
+})
 
 const record = {
   value,
@@ -32,6 +55,10 @@ const record = {
   host,
   disabled: () => disabled,
   label: () => button.value?.querySelector('.ud-tab__text')?.textContent?.trim() ?? '',
+}
+
+function syncLabelText() {
+  labelText.value = record.label()
 }
 
 function onClick() {
@@ -57,6 +84,7 @@ function onClose(event: MouseEvent) {
 onMounted(() => {
   host.value = button.value?.closest('.ud-tab-shell') ?? button.value
   tabs?.register(record)
+  syncLabelText()
 })
 onBeforeUnmount(() => tabs?.unregister(value))
 watch(() => value, (next, previous) => {
@@ -64,6 +92,7 @@ watch(() => value, (next, previous) => {
     tabs?.unregister(previous)
   record.value = next
   tabs?.register(record)
+  nextTick(syncLabelText)
 }, { flush: 'post' })
 </script>
 
@@ -80,11 +109,27 @@ watch(() => value, (next, previous) => {
       class="ud-tab"
       :class="{ 'ud-tab--selected': selected }"
       :aria-selected="selected"
-      :tabindex="selected || tabs?.model.value == null ? 0 : -1"
+      :tabindex="focusable"
       :disabled="disabled"
       @click="onClick"
     >
-      <span class="ud-tab__label">
+      <Tooltip
+        v-if="labelText"
+        :content="labelText"
+        only-overflow
+      >
+        <span class="ud-tab__label">
+          <span class="ud-tab__text"><slot /></span>
+          <span
+            class="ud-tab__sizer"
+            aria-hidden="true"
+          ><slot /></span>
+        </span>
+      </Tooltip>
+      <span
+        v-else
+        class="ud-tab__label"
+      >
         <span class="ud-tab__text"><slot /></span>
         <span
           class="ud-tab__sizer"
@@ -109,7 +154,7 @@ watch(() => value, (next, previous) => {
     <button
       type="button"
       class="ud-tab__close"
-      aria-label="关闭标签页"
+      :aria-label="locale.tabs.close"
       :disabled="disabled"
       @click="onClose"
     >
@@ -124,11 +169,27 @@ watch(() => value, (next, previous) => {
     class="ud-tab"
     :class="{ 'ud-tab--selected': selected }"
     :aria-selected="selected"
-    :tabindex="selected || tabs?.model.value == null ? 0 : -1"
+    :tabindex="focusable"
     :disabled="disabled"
     @click="onClick"
   >
-    <span class="ud-tab__label">
+    <Tooltip
+      v-if="labelText"
+      :content="labelText"
+      only-overflow
+    >
+      <span class="ud-tab__label">
+        <span class="ud-tab__text"><slot /></span>
+        <span
+          class="ud-tab__sizer"
+          aria-hidden="true"
+        ><slot /></span>
+      </span>
+    </Tooltip>
+    <span
+      v-else
+      class="ud-tab__label"
+    >
       <span class="ud-tab__text"><slot /></span>
       <span
         class="ud-tab__sizer"

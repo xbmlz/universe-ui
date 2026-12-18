@@ -8,16 +8,26 @@
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
     "test:watch": "vitest",
     "typecheck": "tsc -p packages/vue/tsconfig.check.json",
     "docs:dev": "pnpm --filter @universe-ui/docs dev",
     "docs:build": "pnpm --filter @universe-ui/docs build",
-    "docs:preview": "pnpm --filter @universe-ui/docs preview"
+    "docs:preview": "pnpm --filter @universe-ui/docs preview",
+    "test:visual": "playwright test",
+    "test:visual:update": "playwright test --update-snapshots",
+    "tokens:docs": "node scripts/generate-component-tokens.mjs",
+    "tokens:types": "node scripts/generate-token-types.mjs"
   },
   "devDependencies": {
     "@antfu/eslint-config": "^10.0.0",
+    "@playwright/test": "^1.66.0",
+    "@vitejs/plugin-vue": "^6.1.1",
+    "@vitest/coverage-v8": "^5.1.2",
+    "@vue/test-utils": "^2.6.0",
     "eslint": "^10.14.0",
     "eslint-plugin-format": "^2.0.1",
+    "jsdom": "^31.3.0",
     "typescript": "6.0.3",
     "vitest": "5.1.0"
   }

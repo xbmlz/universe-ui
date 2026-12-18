@@ -1,0 +1,87 @@
+.ud-indicator {
+  --ud-indicator-bg: var(--ud-color-danger);
+  --ud-indicator-offset-x: 0px;
+  --ud-indicator-offset-y: 0px;
+
+  position: relative;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ud-color-text);
+  font-family: var(--ud-font-family);
+  font-size: var(--ud-font-size-body);
+  line-height: var(--ud-line-body);
+}
+
+.ud-indicator--default {
+  --ud-indicator-bg: var(--ud-color-text-secondary);
+}
+
+.ud-indicator--brand {
+  --ud-indicator-bg: var(--ud-color-brand);
+}
+
+.ud-indicator--success {
+  --ud-indicator-bg: var(--ud-color-success);
+}
+
+.ud-indicator--warning {
+  --ud-indicator-bg: var(--ud-color-warning);
+}
+
+.ud-indicator--danger {
+  --ud-indicator-bg: var(--ud-color-danger);
+}
+
+.ud-indicator__indicator {
+  position: absolute;
+  z-index: var(--ud-z-raised);
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--ud-icon-size-xs);
+  height: var(--ud-icon-size-xs);
+  padding: 0 var(--ud-space-1);
+  border-radius: var(--ud-radius-full);
+  background: var(--ud-indicator-bg);
+  box-shadow: 0 0 0 2px var(--ud-color-bg-surface);
+  color: var(--ud-color-text-inverse);
+  font-size: var(--ud-font-size-label);
+  font-weight: var(--ud-font-weight-medium);
+  line-height: var(--ud-icon-size-xs);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.ud-indicator__indicator--dot {
+  width: var(--ud-space-3);
+  height: var(--ud-space-3);
+  min-width: var(--ud-space-3);
+  padding: 0;
+}
+
+.ud-indicator__indicator--top-right {
+  top: 0;
+  right: 0;
+  transform: translate(50%, -50%) translate(var(--ud-indicator-offset-x), var(--ud-indicator-offset-y));
+}
+
+.ud-indicator__indicator--top-left {
+  top: 0;
+  left: 0;
+  transform: translate(-50%, -50%) translate(var(--ud-indicator-offset-x), var(--ud-indicator-offset-y));
+}
+
+.ud-indicator__indicator--bottom-right {
+  right: 0;
+  bottom: 0;
+  transform: translate(50%, 50%) translate(var(--ud-indicator-offset-x), var(--ud-indicator-offset-y));
+}
+
+.ud-indicator__indicator--bottom-left {
+  bottom: 0;
+  left: 0;
+  transform: translate(-50%, 50%) translate(var(--ud-indicator-offset-x), var(--ud-indicator-offset-y));
+}

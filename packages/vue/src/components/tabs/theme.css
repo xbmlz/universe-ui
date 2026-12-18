@@ -279,9 +279,9 @@
  */
 .ud-tabs--capsule {
   --ud-tabs-gap: 12px;
-  --ud-tabs-height: 28px;
+  --ud-tabs-height: var(--ud-control-height-sm);
   /* Measured "Tab 2" at 54 (md) and 49 (sm) wide; subtracting the text width gives 8 inline padding for both. */
-  --ud-tabs-padding-inline: 8px;
+  --ud-tabs-padding-inline: var(--ud-space-3);
   --ud-tabs-bg: var(--ud-color-text-a10);
   /* The state figure samples #D6E2FF (B100) for Selected, not the 10% brand wash
    * used by breadcrumb hover. #D8E2FC is within 3/255 of that sample. */
@@ -293,7 +293,7 @@
 
 .ud-tabs--capsule.ud-tabs--sm {
   --ud-tabs-gap: 8px;
-  --ud-tabs-height: 24px;
+  --ud-tabs-height: var(--ud-control-height-xs);
 }
 
 .ud-tabs--capsule .ud-tab {
@@ -359,7 +359,7 @@
   align-items: center;
   padding: 0 4px 0 12px;
   /* Reserved from the start so selecting a tab never shifts the row by 2px. */
-  border: 1px solid transparent;
+  border: var(--ud-border-width) solid transparent;
   border-bottom: 0;
   border-radius: var(--ud-radius-s) var(--ud-radius-s) 0 0;
   background: transparent;
@@ -378,7 +378,7 @@
 .ud-tabs--card .ud-tab-shell--selected {
   z-index: 1;
   border-color: var(--ud-color-border-card);
-  background: var(--ud-color-bg-white);
+  background: var(--ud-color-bg-surface);
 }
 
 /* The joined tab has no separating rule on either side. */

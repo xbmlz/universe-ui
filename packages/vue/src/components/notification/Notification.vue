@@ -2,6 +2,7 @@
 import type { NotificationAction, NotificationColor, NotificationType } from './types'
 import { Attention, CheckOne, Close, CloseOne, Info } from '@icon-park/vue-next'
 import { computed, useSlots } from 'vue'
+import { useLocale } from '../../config'
 import ParkIcon from '../../internal/park-icon.vue'
 import Button from '../button/Button.vue'
 
@@ -24,6 +25,7 @@ const {
 }>()
 
 const emit = defineEmits<{ close: [] }>()
+const locale = useLocale()
 const slots = useSlots()
 
 const ICONS = {
@@ -112,7 +114,7 @@ function actionType(action: NotificationAction, index: number) {
       v-if="closable"
       type="button"
       class="ud-notification__close"
-      aria-label="关闭"
+      :aria-label="locale.common.close"
       @click="emit('close')"
     >
       <ParkIcon :icon="Close" />

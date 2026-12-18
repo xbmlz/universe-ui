@@ -1,0 +1,52 @@
+.ud-scroll-top {
+  --ud-scroll-top-size: 40px;
+  --ud-scroll-top-icon-size: var(--ud-icon-size-sm);
+
+  position: fixed;
+  z-index: var(--ud-z-raised);
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--ud-scroll-top-size);
+  height: var(--ud-scroll-top-size);
+  margin: 0;
+  padding: 0;
+  border: var(--ud-border-width) solid var(--ud-color-border-card);
+  border-radius: var(--ud-radius-full);
+  background: var(--ud-color-bg-surface);
+  box-shadow: var(--ud-shadow-down-s3);
+  color: var(--ud-color-icon-secondary);
+  font-size: var(--ud-scroll-top-icon-size);
+  line-height: 0;
+  cursor: pointer;
+  transition:
+    background-color var(--ud-motion-duration-fast) var(--ud-motion-ease-default),
+    color var(--ud-motion-duration-fast) var(--ud-motion-ease-default),
+    border-color var(--ud-motion-duration-fast) var(--ud-motion-ease-default);
+}
+
+.ud-scroll-top:hover {
+  border-color: var(--ud-color-brand-text);
+  background: var(--ud-color-brand-subtle);
+  color: var(--ud-color-brand-text);
+}
+
+.ud-scroll-top:active {
+  background: var(--ud-color-brand-subtle-active);
+}
+
+.ud-scroll-top:focus {
+  outline: none;
+}
+
+.ud-scroll-top:focus-visible {
+  outline: 2px solid var(--ud-color-focus-ring);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ud-scroll-top {
+    transition: none;
+  }
+}

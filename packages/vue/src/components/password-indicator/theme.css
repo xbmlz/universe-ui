@@ -1,0 +1,59 @@
+.ud-password-indicator {
+  --ud-password-indicator-active: var(--ud-color-danger);
+
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ud-space-2);
+  width: 100%;
+  color: var(--ud-color-text-secondary);
+  font-family: var(--ud-font-family);
+  font-size: var(--ud-font-size-body-sm);
+  line-height: var(--ud-line-body-sm);
+}
+
+.ud-password-indicator--empty {
+  --ud-password-indicator-active: var(--ud-color-fill-secondary);
+}
+
+.ud-password-indicator--weak {
+  --ud-password-indicator-active: var(--ud-color-danger);
+}
+
+.ud-password-indicator--fair {
+  --ud-password-indicator-active: var(--ud-color-warning);
+}
+
+.ud-password-indicator--strong {
+  --ud-password-indicator-active: var(--ud-color-brand);
+}
+
+.ud-password-indicator--very-strong {
+  --ud-password-indicator-active: var(--ud-color-success);
+}
+
+.ud-password-indicator__bars {
+  display: flex;
+  width: 100%;
+  gap: var(--ud-space-1);
+}
+
+.ud-password-indicator__bar {
+  flex: 1 1 0;
+  height: var(--ud-space-2);
+  border-radius: var(--ud-radius-full);
+  background: var(--ud-color-fill-secondary);
+  transition: background var(--ud-motion-duration-fast) var(--ud-motion-ease-default);
+}
+
+.ud-password-indicator__bar.is-active {
+  background: var(--ud-password-indicator-active);
+}
+
+.ud-password-indicator__text {
+  color: var(--ud-color-text-secondary);
+}
+
+.ud-password-indicator--empty .ud-password-indicator__text {
+  color: var(--ud-color-text-placeholder);
+}

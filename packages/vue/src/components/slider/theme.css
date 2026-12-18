@@ -14,15 +14,21 @@
  * from the input scale.
  */
 .ud-slider {
-  --ud-slider-height: 32px;
+  --ud-slider-height: var(--ud-control-height-md);
   --ud-slider-rail: 4px;
   --ud-slider-thumb: 16px;
   --ud-slider-thumb-hit: 20px;
-  --ud-slider-thumb-border: 1px;
+  --ud-slider-thumb-border: var(--ud-border-width);
   --ud-slider-mark-dot: 8px;
   --ud-slider-label-gap: 12px;
   /* Measured 215,217,219 (#D7D9DB) for the unfilled rail, one step lighter than the control border. */
   --ud-slider-rail-color: var(--ud-color-border-muted);
+  /* The message row reuses .ud-input__message. */
+  --ud-input-message-gap: 2px;
+  --ud-input-message-color: var(--ud-color-text-secondary);
+  --ud-input-required-color: var(--ud-color-danger);
+  /* Error is unspecified by slider.md; reuse the Input error colour. */
+  --ud-slider-error-color: var(--ud-color-danger);
   --ud-slider-fill-color: var(--ud-color-brand);
   --ud-slider-thumb-color: var(--ud-color-white);
   --ud-slider-thumb-ring: var(--ud-color-border);
@@ -107,6 +113,14 @@
   width: 100%;
 }
 
+.ud-slider--error .ud-slider__fill {
+  background: var(--ud-slider-error-color);
+}
+
+.ud-slider--error .ud-slider__thumb {
+  --ud-slider-thumb-ring: var(--ud-slider-error-color);
+}
+
 .ud-slider__thumb {
   position: absolute;
   top: 50%;
@@ -168,7 +182,7 @@
   width: var(--ud-slider-mark-dot);
   height: var(--ud-slider-mark-dot);
   margin-top: calc(var(--ud-slider-mark-dot) / -2);
-  border: 1px solid var(--ud-slider-mark-dot-ring);
+  border: var(--ud-border-width) solid var(--ud-slider-mark-dot-ring);
   border-radius: var(--ud-radius-full);
   background: var(--ud-slider-thumb-color);
 }
@@ -255,7 +269,7 @@
 .ud-slider--disabled .ud-slider__thumb:hover,
 .ud-slider--readonly .ud-slider__thumb,
 .ud-slider--readonly .ud-slider__thumb:hover {
-  --ud-slider-thumb-border: 1px;
+  --ud-slider-thumb-border: var(--ud-border-width);
   --ud-slider-thumb-ring: var(--ud-color-border-card);
   cursor: default;
 }

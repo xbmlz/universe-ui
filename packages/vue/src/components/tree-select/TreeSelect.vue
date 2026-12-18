@@ -4,6 +4,7 @@ import type { TreeCheckState, TreeOption, TreeRow } from './types'
 import { Close, CloseOne, Down, Right } from '@icon-park/vue-next'
 import { useEventListener } from '@vueuse/core'
 import { computed, inject, nextTick, onMounted, shallowRef, useTemplateRef, watch } from 'vue'
+import { useComponentSize, useLocale } from '../../config'
 import CheckBox from '../../internal/check-box.vue'
 import ParkIcon from '../../internal/park-icon.vue'
 import { placePanel } from '../../internal/placement'
@@ -23,16 +24,17 @@ const {
   multiple = false,
   checkable = false,
   searchable = false,
-  size = 'md',
+  size,
   disabled = false,
   readonly = false,
   error = false,
   required = false,
   clearable = false,
   label,
-  placeholder = '请选择',
+  placeholder,
   message,
-  emptyText = '无选项',
+  emptyText,
+  maxTagCount,
 } = defineProps<{
   options: TreeOption[]
   multiple?: boolean
@@ -48,12 +50,30 @@ const {
   placeholder?: string
   message?: string
   emptyText?: string
+  /** Caps the visible tags and shows the rest as a +N count. */
+  maxTagCount?: number
+}>()
+
+const emit = defineEmits<{
+  /** A user interaction changed the value (not a programmatic model write). */
+  change: [value: string | string[] | null]
+  /** The value was emptied through the clear button. */
+  clear: []
+  /** The panel opened or closed. */
+  visibleChange: [open: boolean]
 }>()
 
 const model = defineModel<string | string[] | null>({ default: null })
 
 const group = inject(INPUT_GROUP, undefined)
-const resolvedSize = computed(() => group?.size.value ?? size)
+const locale = useLocale()
+const resolvedPlaceholder = computed(() => placeholder ?? locale.value.select.placeholder)
+const resolvedEmptyText = computed(() => emptyText ?? locale.value.select.empty)
+const resolvedSize = useComponentSize('TreeSelect', {
+  local: () => size,
+  context: group?.size,
+  fallback: 'md',
+})
 const resolvedDisabled = computed(() => disabled || (group?.disabled.value ?? false))
 const resolvedReadonly = computed(() => readonly || (group?.readonly.value ?? false))
 const resolvedError = computed(() => error || (group?.error.value ?? false))
@@ -100,6 +120,11 @@ const displayValues = computed(() => selectedValues.value.filter((value) => {
   return !path.slice(0, -1).some(node => selectedValues.value.includes(node.value))
 }))
 
+const hasTags = computed(() => multiple && displayValues.value.length > 0)
+const visibleValues = computed(() => (maxTagCount === undefined
+  ? displayValues.value
+  : displayValues.value.slice(0, Math.max(0, maxTagCount))))
+const overflowCount = computed(() => displayValues.value.length - visibleValues.value.length)
 const showClear = computed(() => clearable && selectedValues.value.length > 0 && !resolvedDisabled.value && !resolvedReadonly.value)
 
 function labelOf(value: string) {
@@ -123,6 +148,11 @@ function isIndeterminate(option: TreeOption) {
 
 function hasChildren(option: TreeOption) {
   return Boolean(option.children?.length)
+}
+
+/** Defaults to true; a parent marked false only expands (tree-select.md state rules). */
+function isSelectable(option: TreeOption) {
+  return option.selectable !== false
 }
 
 function isExpanded(option: TreeOption) {
@@ -172,6 +202,7 @@ function openPanel() {
   layer = nextLayerZ()
   expandToSelected()
   open.value = true
+  emit('visibleChange', true)
   nextTick(() => {
     place()
     if (searchable)
@@ -180,7 +211,10 @@ function openPanel() {
 }
 
 function closePanel() {
+  if (!open.value)
+    return
   open.value = false
+  emit('visibleChange', false)
   query.value = ''
 }
 
@@ -217,16 +251,20 @@ function toggleExpand(option: TreeOption) {
 
 function toggleCheck(option: TreeOption, event: MouseEvent) {
   event.stopPropagation()
-  if (option.disabled || resolvedDisabled.value || resolvedReadonly.value)
+  if (option.disabled || resolvedDisabled.value || resolvedReadonly.value || !isSelectable(option))
     return
   if (checkable) {
     const checked = checkState(option) !== 'checked'
-    model.value = toggleSubtree(selectedValues.value, option, checked)
+    const next = toggleSubtree(selectedValues.value, option, checked)
+    model.value = next
+    emit('change', next)
     return
   }
-  model.value = selectedValues.value.includes(option.value)
+  const next = selectedValues.value.includes(option.value)
     ? selectedValues.value.filter(value => value !== option.value)
     : [...selectedValues.value, option.value]
+  model.value = next
+  emit('change', next)
 }
 
 function onRow(row: TreeRow) {
@@ -236,14 +274,31 @@ function onRow(row: TreeRow) {
   if (multiple) {
     if (hasChildren(option))
       toggleExpand(option)
-    if (!checkable) {
-      model.value = selectedValues.value.includes(option.value)
+    if (!checkable && isSelectable(option)) {
+      const next = selectedValues.value.includes(option.value)
         ? selectedValues.value.filter(value => value !== option.value)
         : [...selectedValues.value, option.value]
+      model.value = next
+      emit('change', next)
     }
     return
   }
+  // tree-select.md: a non-selectable parent only expands; it is never the result.
+  if (hasChildren(option) && !isSelectable(option)) {
+    const next = new Set(expanded.value)
+    next.add(option.value)
+    expanded.value = next
+    return
+  }
   model.value = option.value
+  // defineModel reflects the new value only after the parent re-renders.
+  emit('change', option.value)
+  if (hasChildren(option)) {
+    const next = new Set(expanded.value)
+    next.add(option.value)
+    expanded.value = next
+    return
+  }
   closePanel()
 }
 
@@ -251,14 +306,19 @@ function remove(event: MouseEvent, value: string) {
   event.stopPropagation()
   if (resolvedDisabled.value || resolvedReadonly.value)
     return
-  model.value = selectedValues.value.filter(item => item !== value)
+  const next = selectedValues.value.filter(item => item !== value)
+  model.value = next
+  emit('change', next)
 }
 
 function clear(event: MouseEvent) {
   event.stopPropagation()
-  model.value = multiple
+  const next = multiple
     ? []
     : null
+  model.value = next
+  emit('change', next)
+  emit('clear')
 }
 
 function onSearch(event: Event) {
@@ -284,6 +344,7 @@ watch(() => options, () => {
         'ud-tree-select--error': resolvedError,
         'ud-tree-select--open': open,
         'ud-tree-select--multiple': multiple,
+        'ud-tree-select--tags': hasTags,
       },
     ]"
   >
@@ -314,13 +375,13 @@ watch(() => options, () => {
         v-if="!multiple || !displayValues.length"
         class="ud-tree-select__value"
         :class="{ 'is-placeholder': !displayValues.length }"
-      >{{ displayValues.length ? labelOf(displayValues[0]!) : placeholder }}</span>
+      >{{ displayValues.length ? labelOf(displayValues[0]!) : resolvedPlaceholder }}</span>
       <span
         v-else
         class="ud-tree-select__tags"
       >
         <span
-          v-for="value in displayValues"
+          v-for="value in visibleValues"
           :key="value"
           class="ud-tree-select__tag"
         >
@@ -329,11 +390,17 @@ watch(() => options, () => {
             v-if="!resolvedDisabled && !resolvedReadonly"
             type="button"
             class="ud-tree-select__tag-remove"
-            :aria-label="`移除${labelOf(value)}`"
+            :aria-label="locale.select.remove(labelOf(value))"
             @click="remove($event, value)"
           >
             <ParkIcon :icon="Close" />
           </button>
+        </span>
+        <span
+          v-if="overflowCount > 0"
+          class="ud-tree-select__tag ud-tree-select__tag--more"
+        >
+          +{{ overflowCount }}
         </span>
       </span>
       <span class="ud-tree-select__suffix">
@@ -341,7 +408,7 @@ watch(() => options, () => {
           v-if="showClear"
           type="button"
           class="ud-tree-select__clear"
-          aria-label="清除"
+          :aria-label="locale.common.clear"
           @click="clear"
         >
           <ParkIcon
@@ -371,7 +438,7 @@ watch(() => options, () => {
             ref="search"
             class="ud-tree-select__search-input"
             :value="query"
-            placeholder="搜索"
+            :placeholder="locale.common.search"
             @click.stop
             @input="onSearch"
             @keydown.escape.prevent="closePanel"
@@ -382,7 +449,7 @@ watch(() => options, () => {
             v-if="!rows.length"
             class="ud-tree-select__empty"
           >
-            {{ emptyText }}
+            {{ resolvedEmptyText }}
           </div>
           <button
             v-for="row in rows"
@@ -408,7 +475,7 @@ watch(() => options, () => {
               />
             </span>
             <span
-              v-if="multiple"
+              v-if="multiple && isSelectable(row.option)"
               class="ud-tree-select__check"
               @click="toggleCheck(row.option, $event)"
             >
@@ -418,7 +485,20 @@ watch(() => options, () => {
                 :disabled="row.option.disabled"
               />
             </span>
-            <span class="ud-tree-select__label">{{ row.option.label }}</span>
+            <!--
+              tree-select.md: text may carry an icon, avatar or image in front of it.
+              The node slot lets callers supply that; the default stays plain text.
+            -->
+            <slot
+              name="node"
+              :option="row.option"
+              :depth="row.depth"
+              :selected="selectedValues.includes(row.option.value)"
+              :checked="isChecked(row.option)"
+              :expanded="isExpanded(row.option)"
+            >
+              <span class="ud-tree-select__label">{{ row.option.label }}</span>
+            </slot>
           </button>
         </div>
       </div>

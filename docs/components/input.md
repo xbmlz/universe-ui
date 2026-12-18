@@ -38,9 +38,12 @@ Input 家族包含基础文本输入、多行输入、数字输入、验证码�
 
 #### 差异化样式规则 - 无边界输入框
 
-作为输入能力嵌入组件时使用；容器无描边、无底色。
+作为输入能力嵌入组件时使用；容器无描边、无底色。`variant` 与 Select 共用同一套取值，`default` 画完整描边、`underline` 只保留底部横线、`borderless` 两种都不画；旧的 `borderless` 布尔属性仍可用。
 
 :::demo input/borderless 无边界输入框
+:::
+
+:::demo input/variants 下划线与无边界输入框
 :::
 
 #### 差异化样式规则 - 密码输入框
@@ -119,7 +122,8 @@ Input 家族包含基础文本输入、多行输入、数字输入、验证码�
 | `readonly` | 是否只读 | `boolean` | `false` |
 | `error` | 是否显示错误状态 | `boolean` | `false` |
 | `required` | 是否在标签前显示必填标记 | `boolean` | `false` |
-| `borderless` | 是否去掉边框 | `boolean` | `false` |
+| `variant` | 字段样式：默认 / 下划线 / 无边界 | `'default' \| 'underline' \| 'borderless'` | `'default'` |
+| `borderless` | 是否去掉边框，等同 `variant="borderless"`（保留兼容） | `boolean` | `false` |
 | `clearable` | 是否显示清除按钮 | `boolean` | `false` |
 | `label` | 字段标签 | `string` | - |
 | `placeholder` | 占位文本 | `string` | - |
@@ -135,11 +139,19 @@ Input 家族包含基础文本输入、多行输入、数字输入、验证码�
 | `addon-after` | 输入框右侧的附加区域 |
 | `tag` | 输入框内叠加的标签内容 |
 
+### Input Events
+
+| 事件 | 说明 | 参数 |
+| --- | --- | --- |
+| `change` | 浏览器提交值时触发：失焦或回车；点击清除按钮也会触发 | `(value: string)` |
+| `clear` | 点击清除按钮后触发 | - |
+
 ### Input Exposes
 
 | 名称 | 说明 |
 | --- | --- |
 | `focus` | 让输入框获得焦点 |
+| `clear` | 清空输入内容并让输入框获得焦点 |
 
 ### InputArea Attributes
 
@@ -157,6 +169,12 @@ Input 家族包含基础文本输入、多行输入、数字输入、验证码�
 | `label` | 字段标签 | `string` | - |
 | `placeholder` | 占位文本 | `string` | - |
 | `message` | 辅助或错误文案 | `string` | - |
+
+### InputArea Events
+
+| 事件 | 说明 | 参数 |
+| --- | --- | --- |
+| `change` | 浏览器提交值时触发：失焦或回车 | `(value: string)` |
 
 ### InputNumber Attributes
 
@@ -189,6 +207,19 @@ Input 家族包含基础文本输入、多行输入、数字输入、验证码�
 | `fill` | 是否使用填充样式 | `boolean` | `false` |
 | `label` | 字段标签 | `string` | - |
 | `message` | 辅助或错误文案 | `string` | - |
+
+### InputNumber Events
+
+| 事件 | 说明 | 参数 |
+| --- | --- | --- |
+| `change` | 点击加减、输入或失焦提交后触发 | `(value: number \| null)` |
+
+### InputChars Events
+
+| 事件 | 说明 | 参数 |
+| --- | --- | --- |
+| `change` | 用户按键、粘贴或清空后触发 | `(value: string)` |
+| `clear` | 调用 `clear()` 或点击清除按钮后触发 | - |
 
 ### InputChars Exposes
 

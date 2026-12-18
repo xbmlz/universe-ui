@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import type { RadioDirection, RadioSize } from './types'
 import { computed, provide, useId } from 'vue'
+import { useComponentSize } from '../../config'
 import { RADIO_GROUP } from './context'
 
 const {
   disabled = false,
   direction = 'vertical',
   variant = 'default',
-  size = 'md',
+  size,
 } = defineProps<{
   disabled?: boolean
   direction?: RadioDirection
@@ -15,7 +16,17 @@ const {
   size?: RadioSize
 }>()
 
+const emit = defineEmits<{
+  /** A user picked one of the radios in the group. */
+  change: [value: string | number]
+}>()
+
 const model = defineModel<string | number | null>({ default: null })
+const componentSize = useComponentSize('RadioGroup', {
+  local: () => size,
+  fallback: 'md',
+})
+const resolvedSize = computed<RadioSize>(() => componentSize.value as RadioSize)
 
 const button = computed(() => variant === 'button')
 
@@ -24,7 +35,8 @@ provide(RADIO_GROUP, {
   name: useId(),
   disabled: computed(() => disabled),
   button,
-  size: computed(() => size),
+  size: resolvedSize,
+  notifyChange: value => emit('change', value),
 })
 </script>
 
@@ -35,7 +47,7 @@ provide(RADIO_GROUP, {
       'ud-radio-group--horizontal': direction === 'horizontal' && !button,
       'ud-radio-group--button': button,
     }"
-    :data-size="button ? size : undefined"
+    :data-size="button ? resolvedSize : undefined"
     role="radiogroup"
   >
     <slot />

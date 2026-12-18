@@ -1,0 +1,162 @@
+.ud-dock {
+  --ud-dock-item-size: var(--ud-control-height-xl);
+  --ud-dock-icon-size: var(--ud-icon-size-md);
+  --ud-dock-gap: var(--ud-space-2);
+  --ud-dock-padding: var(--ud-space-2);
+  --ud-dock-offset: var(--ud-space-5);
+
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ud-dock-gap);
+  padding: var(--ud-dock-padding);
+  border: var(--ud-border-width) solid var(--ud-color-border-card);
+  border-radius: var(--ud-radius-l);
+  background: var(--ud-color-bg-surface);
+  box-shadow: var(--ud-shadow-down-s3);
+  color: var(--ud-color-text);
+  font-family: var(--ud-font-family);
+  font-size: var(--ud-font-size-body);
+  line-height: var(--ud-line-body);
+}
+
+.ud-dock--sm {
+  --ud-dock-item-size: var(--ud-control-height-lg);
+  --ud-dock-icon-size: var(--ud-icon-size-sm);
+}
+
+.ud-dock--vertical {
+  flex-direction: column;
+}
+
+.ud-dock--fixed {
+  position: fixed;
+  z-index: var(--ud-z-sticky);
+}
+
+.ud-dock--fixed.ud-dock--bottom {
+  bottom: var(--ud-dock-offset);
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.ud-dock--fixed.ud-dock--top {
+  top: var(--ud-dock-offset);
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.ud-dock--fixed.ud-dock--left {
+  top: 50%;
+  left: var(--ud-dock-offset);
+  transform: translateY(-50%);
+}
+
+.ud-dock--fixed.ud-dock--right {
+  top: 50%;
+  right: var(--ud-dock-offset);
+  transform: translateY(-50%);
+}
+
+.ud-dock__item {
+  position: relative;
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--ud-dock-item-size);
+  height: var(--ud-dock-item-size);
+  padding: 0;
+  border: 0;
+  border-radius: var(--ud-radius-m);
+  background: transparent;
+  color: var(--ud-color-icon-secondary);
+  font-size: var(--ud-dock-icon-size);
+  line-height: 0;
+  cursor: pointer;
+  outline: none;
+  transition:
+    transform var(--ud-motion-duration-fast) var(--ud-motion-ease-out),
+    background var(--ud-motion-duration-fast) var(--ud-motion-ease-default),
+    color var(--ud-motion-duration-fast) var(--ud-motion-ease-default);
+}
+
+.ud-dock__item:hover:not(:disabled) {
+  background: var(--ud-color-fill-tertiary);
+  color: var(--ud-color-icon);
+}
+
+.ud-dock__item.is-active {
+  background: var(--ud-color-brand-subtle);
+  color: var(--ud-color-brand-text);
+}
+
+.ud-dock__item:focus-visible {
+  outline: 2px solid var(--ud-color-focus-ring);
+  outline-offset: -2px;
+}
+
+.ud-dock__item:disabled {
+  color: var(--ud-color-icon-disabled);
+  cursor: not-allowed;
+}
+
+.ud-dock--magnify .ud-dock__item:hover:not(:disabled),
+.ud-dock--magnify .ud-dock__item:focus-visible:not(:disabled) {
+  z-index: 1;
+  transform: scale(1.12);
+}
+
+.ud-dock__badge {
+  position: absolute;
+  top: 0;
+  right: 0;
+  box-sizing: border-box;
+  min-width: var(--ud-icon-size-xs);
+  height: var(--ud-icon-size-xs);
+  padding: 0 var(--ud-space-1);
+  border-radius: var(--ud-radius-full);
+  background: var(--ud-color-danger);
+  color: var(--ud-color-text-inverse);
+  font-size: var(--ud-font-size-label);
+  line-height: var(--ud-icon-size-xs);
+  text-align: center;
+  transform: translate(25%, -25%);
+}
+
+.ud-dock__tooltip {
+  position: absolute;
+  bottom: calc(100% + var(--ud-space-2));
+  left: 50%;
+  padding: 0 var(--ud-space-3);
+  border-radius: var(--ud-radius-xs);
+  background: var(--ud-color-bg-inverse);
+  color: var(--ud-color-text-on-inverse);
+  font-size: var(--ud-font-size-body-sm);
+  line-height: var(--ud-control-height-xs);
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateX(-50%);
+  transition: opacity var(--ud-motion-duration-fast) var(--ud-motion-ease-default);
+}
+
+.ud-dock--top .ud-dock__tooltip {
+  top: calc(100% + var(--ud-space-2));
+  bottom: auto;
+}
+
+.ud-dock--vertical .ud-dock__tooltip {
+  top: 50%;
+  bottom: auto;
+  left: calc(100% + var(--ud-space-2));
+  transform: translateY(-50%);
+}
+
+.ud-dock__item:hover .ud-dock__tooltip,
+.ud-dock__item:focus-visible .ud-dock__tooltip {
+  opacity: 1;
+  visibility: visible;
+}

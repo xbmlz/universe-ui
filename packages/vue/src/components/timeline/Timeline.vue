@@ -2,6 +2,7 @@
 import type { TimelineDirection, TimelineSpacing } from './types'
 import { Down, Up } from '@icon-park/vue-next'
 import { computed, nextTick, onBeforeUnmount, provide, shallowRef, watch } from 'vue'
+import { useLocale } from '../../config'
 import ParkIcon from '../../internal/park-icon.vue'
 import Spin from '../spin/Spin.vue'
 import { TIMELINE_KEY } from './context'
@@ -22,9 +23,6 @@ const props = withDefaults(defineProps<{
   direction: 'right',
   spacing: 'normal',
   collapseTail: 0,
-  collapseText: '收起',
-  // Figure copy: "It is unfolding."
-  loadingText: '正在展开',
   collapseLoading: false,
 })
 
@@ -32,6 +30,9 @@ const emit = defineEmits<{
   expand: []
   collapse: []
 }>()
+const locale = useLocale()
+const resolvedCollapseText = computed(() => props.collapseText ?? locale.value.timeline.collapse)
+const resolvedLoadingText = computed(() => props.loadingText ?? locale.value.timeline.loading)
 
 let seed = 0
 const ids = shallowRef<number[]>([])
@@ -45,8 +46,8 @@ const hiddenCount = computed(() => Math.min(
 
 // Figure copy: "N nodes are collected" — same string for normal and hover.
 const expandLabel = computed(() => props.expandText
-  ? `${props.expandText} ${hiddenCount.value} 个节点`
-  : `已收起 ${hiddenCount.value} 个节点`)
+  ? `${props.expandText} ${locale.value.timeline.count(hiddenCount.value)}`
+  : locale.value.timeline.collapsed(hiddenCount.value))
 
 provide(TIMELINE_KEY, {
   direction: computed(() => props.direction),
@@ -118,11 +119,8 @@ watch(() => props.collapseLoading, (loading, was) => {
         @click="onExpandClick"
       >
         <template v-if="props.collapseLoading">
-          <span>{{ props.loadingText }}</span>
-          <Spin
-            size="sm"
-            label="正在展开"
-          />
+          <span>{{ resolvedLoadingText }}</span>
+          <Spin :label="resolvedLoadingText" />
         </template>
         <template v-else>
           <span>{{ expandLabel }}</span>
@@ -142,7 +140,7 @@ watch(() => props.collapseLoading, (loading, was) => {
         class="ud-timeline__collapse-button"
         @click="onCollapseClick"
       >
-        <span>{{ props.collapseText }}</span>
+        <span>{{ resolvedCollapseText }}</span>
         <ParkIcon
           class="ud-timeline__collapse-chevron"
           :icon="Up"

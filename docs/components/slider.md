@@ -91,8 +91,17 @@ Slider 用于在固定的数值范围内通过滑动滑块来设置数值。滑�
 | `vertical` | 是否竖向显示 | `boolean` | `false` |
 | `showTooltip` | 拖动时是否显示数值气泡 | `boolean` | `true` |
 | `marks` | 节点及其文案，键为节点数值 | `SliderMarks` | - |
+| `required` | 是否必填，在标签前显示星号 | `boolean` | `false` |
+| `error` | 是否处于错误态 | `boolean` | `false` |
+| `message` | 辅助或错误文案 | `string` | - |
 | `label` | 轨道上方的标签，同时作为单滑块的 `aria-label` | `string` | - |
 | `labelFormatter` | 数值气泡的文案格式化函数 | `(value: number) => string` | - |
+
+### Slider Events
+
+| 事件 | 说明 | 参数 |
+| --- | --- | --- |
+| `change` | 拖动结束、点击轨道或键盘调整后触发 | `(value: number \| [number, number])` |
 
 ### 类型
 

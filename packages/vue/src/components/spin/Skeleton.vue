@@ -56,7 +56,6 @@ const style = computed(() => ({
   >
     <Spin
       v-if="variant === 'image'"
-      size="sm"
       color="grey"
       label=""
     />

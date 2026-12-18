@@ -1,0 +1,97 @@
+.ud-bottom-tabs {
+  --ud-bottom-tabs-height: 56px;
+
+  box-sizing: border-box;
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  min-height: var(--ud-bottom-tabs-height);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  border-top: var(--ud-border-width) solid var(--ud-color-border-card);
+  background: var(--ud-color-bg-surface);
+  color: var(--ud-color-text-secondary);
+  font-family: var(--ud-font-family);
+}
+
+.ud-bottom-tabs--fixed {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: var(--ud-z-sticky);
+}
+
+.ud-bottom-tabs__item {
+  flex: 1 1 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ud-space-1);
+  min-width: 0;
+  min-height: var(--ud-bottom-tabs-height);
+  margin: 0;
+  padding: var(--ud-space-2) var(--ud-space-2);
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  font-size: var(--ud-font-size-caption);
+  font-weight: var(--ud-font-weight-regular);
+  line-height: var(--ud-line-caption);
+  cursor: pointer;
+}
+
+.ud-bottom-tabs__item.is-active {
+  color: var(--ud-color-brand-text);
+  font-weight: var(--ud-font-weight-medium);
+}
+
+.ud-bottom-tabs__item:disabled {
+  color: var(--ud-color-text-disabled);
+  cursor: not-allowed;
+}
+
+.ud-bottom-tabs__item:focus {
+  outline: none;
+}
+
+.ud-bottom-tabs__item:focus-visible {
+  outline: 2px solid var(--ud-color-focus-ring);
+  outline-offset: -2px;
+}
+
+.ud-bottom-tabs__icon {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--ud-icon-size-md);
+  line-height: 0;
+}
+
+.ud-bottom-tabs__label {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ud-bottom-tabs__badge {
+  position: absolute;
+  top: calc(var(--ud-space-2) * -1);
+  left: calc(100% - var(--ud-space-2));
+  box-sizing: border-box;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 var(--ud-space-2);
+  border-radius: var(--ud-radius-full);
+  background: var(--ud-color-danger);
+  color: var(--ud-color-text-inverse);
+  font-size: var(--ud-font-size-label);
+  font-weight: var(--ud-font-weight-medium);
+  line-height: 16px;
+  text-align: center;
+  white-space: nowrap;
+}

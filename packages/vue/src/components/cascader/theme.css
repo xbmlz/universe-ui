@@ -4,7 +4,7 @@
  * inferred from the select menu.
  */
 .ud-cascader {
-  --ud-cascader-height: 32px;
+  --ud-cascader-height: var(--ud-control-height-md);
   --ud-cascader-radius: var(--ud-radius-s);
   --ud-cascader-border: var(--ud-color-border);
   --ud-cascader-border-hover: var(--ud-color-brand);
@@ -14,9 +14,9 @@
   --ud-cascader-column: 160px;
   --ud-cascader-column-max: 320px;
   --ud-cascader-panel-max: 720px;
-  --ud-cascader-option-height: 32px;
+  --ud-cascader-option-height: var(--ud-control-height-md);
   /* Measured from the select size figure: tag fill matches neutral 10% on white, 24 / 20 / 32 tall by size. */
-  --ud-cascader-tag-height: 24px;
+  --ud-cascader-tag-height: var(--ud-control-height-xs);
   --ud-cascader-tag-bg: var(--ud-color-text-a10);
   --ud-cascader-arrow-size: 16px;
   --ud-cascader-clear-size: 12px;
@@ -39,8 +39,8 @@
 }
 
 .ud-cascader--sm {
-  --ud-cascader-height: 28px;
-  --ud-cascader-option-height: 28px;
+  --ud-cascader-height: var(--ud-control-height-sm);
+  --ud-cascader-option-height: var(--ud-control-height-sm);
   --ud-cascader-tag-height: 20px;
   --ud-cascader-arrow-size: 13px;
   --ud-cascader-clear-size: 10.5px;
@@ -48,9 +48,9 @@
 }
 
 .ud-cascader--lg {
-  --ud-cascader-height: 40px;
+  --ud-cascader-height: var(--ud-control-height-lg);
   --ud-cascader-option-height: 36px;
-  --ud-cascader-tag-height: 32px;
+  --ud-cascader-tag-height: var(--ud-control-height-md);
   --ud-cascader-arrow-size: 22px;
   --ud-cascader-clear-size: 15px;
   --ud-cascader-tag-close-size: 13px;
@@ -62,9 +62,9 @@
   align-items: stretch;
   width: 100%;
   height: var(--ud-cascader-height);
-  border: 1px solid var(--ud-cascader-border);
+  border: var(--ud-border-width) solid var(--ud-cascader-border);
   border-radius: var(--ud-cascader-radius);
-  background: var(--ud-color-bg-white);
+  background: var(--ud-color-bg-surface);
 }
 
 /* Specified: multi-select shows its chosen values as tags and grows with them. */
@@ -221,7 +221,7 @@
 .ud-cascader__panel {
   --ud-cascader-column: 160px;
   --ud-cascader-panel-max: 720px;
-  --ud-cascader-option-height: 32px;
+  --ud-cascader-option-height: var(--ud-control-height-md);
 
   position: fixed;
   box-sizing: border-box;
@@ -229,9 +229,9 @@
   max-width: var(--ud-cascader-panel-max);
   max-height: 256px;
   overflow: hidden;
-  border: 1px solid var(--ud-color-border-card);
+  border: var(--ud-border-width) solid var(--ud-color-border-card);
   border-radius: var(--ud-radius-m);
-  background: var(--ud-color-bg-white);
+  background: var(--ud-color-bg-surface);
   box-shadow: var(--ud-shadow-down-s2);
   color: var(--ud-color-text);
   font-family: var(--ud-font-family);
@@ -240,7 +240,7 @@
 }
 
 .ud-cascader__panel--sm {
-  --ud-cascader-option-height: 28px;
+  --ud-cascader-option-height: var(--ud-control-height-sm);
 }
 
 .ud-cascader__panel--lg {
@@ -257,7 +257,7 @@
   max-height: inherit;
   padding: 4px;
   overflow-y: auto;
-  border-right: 1px solid var(--ud-color-border-card);
+  border-right: var(--ud-border-width) solid var(--ud-color-border-card);
 }
 
 .ud-cascader__column:last-child {

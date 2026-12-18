@@ -3,6 +3,19 @@
   --ud-font-weight-regular: 400;
   --ud-font-weight-medium: 500;
   --ud-font-weight-semibold: 600;
+  /* Per-step weights from design/design-language/font.md (desktop). */
+  --ud-font-weight-display: var(--ud-font-weight-semibold);
+  --ud-font-weight-h1: var(--ud-font-weight-semibold);
+  --ud-font-weight-h2: var(--ud-font-weight-medium);
+  --ud-font-weight-h3: var(--ud-font-weight-medium);
+  --ud-font-weight-h4: var(--ud-font-weight-medium);
+  --ud-font-weight-h5: var(--ud-font-weight-regular);
+  --ud-font-weight-title: var(--ud-font-weight-medium);
+  --ud-font-weight-body: var(--ud-font-weight-regular);
+  --ud-font-weight-body-sm: var(--ud-font-weight-regular);
+  --ud-font-weight-caption: var(--ud-font-weight-medium);
+  --ud-font-weight-label: var(--ud-font-weight-medium);
+  --ud-font-weight-label-sm: var(--ud-font-weight-regular);
 
   /* Desktop type scale: size / line height / weight */
   --ud-font-size-display: 30px;
@@ -57,4 +70,18 @@
   --ud-line-label-mobile: 16px;
   --ud-font-size-label-sm-mobile: 10px;
   --ud-line-label-sm-mobile: 16px;
+  /* Per-step weights from design/design-language/font.md (mobile, 1x). */
+  --ud-font-weight-display-mobile: var(--ud-font-weight-semibold);
+  --ud-font-weight-h1-mobile: var(--ud-font-weight-semibold);
+  --ud-font-weight-h2-mobile: var(--ud-font-weight-medium);
+  --ud-font-weight-h3-mobile: var(--ud-font-weight-medium);
+  --ud-font-weight-h4-mobile: var(--ud-font-weight-regular);
+  --ud-font-weight-title-mobile: var(--ud-font-weight-medium);
+  --ud-font-weight-body-mobile: var(--ud-font-weight-regular);
+  --ud-font-weight-body-lg-mobile: var(--ud-font-weight-medium);
+  --ud-font-weight-body-sm-mobile: var(--ud-font-weight-regular);
+  --ud-font-weight-caption-mobile: var(--ud-font-weight-medium);
+  --ud-font-weight-caption-sm-mobile: var(--ud-font-weight-regular);
+  --ud-font-weight-label-mobile: var(--ud-font-weight-medium);
+  --ud-font-weight-label-sm-mobile: var(--ud-font-weight-regular);
 }

@@ -16,6 +16,9 @@
   --ud-rate-idle: var(--ud-color-border-muted);
   --ud-rate-active: var(--ud-yellow-500);
   --ud-rate-disabled: var(--ud-color-text-disabled);
+  /* The message row reuses .ud-input__message. */
+  --ud-input-message-gap: 2px;
+  --ud-input-message-color: var(--ud-color-text-secondary);
 
   display: inline-flex;
   flex-direction: column;
@@ -23,6 +26,17 @@
   gap: var(--ud-rate-text-gap);
   font-family: var(--ud-font-family);
   color: var(--ud-color-text);
+}
+
+.ud-rate--required .ud-rate__stars::before {
+  margin-right: 4px;
+  color: var(--ud-color-danger);
+  content: '*';
+}
+
+/* Error is unspecified by rate.md; reuse the Input error colour. */
+.ud-rate--error {
+  --ud-rate-active: var(--ud-color-danger);
 }
 
 .ud-rate__stars {
@@ -54,7 +68,7 @@
   justify-content: center;
   font-size: var(--ud-rate-icon);
   line-height: 0;
-  transition: font-size 0.2s ease;
+  transition: font-size var(--ud-motion-duration-base) var(--ud-motion-ease-default);
 }
 
 .ud-rate__icon--base {

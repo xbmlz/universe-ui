@@ -12,9 +12,9 @@
   width: 420px;
   max-width: 100%;
   padding: 23px 23px 23px 27px;
-  border: 1px solid var(--ud-color-border-card);
+  border: var(--ud-border-width) solid var(--ud-color-border-card);
   border-radius: var(--ud-radius-xs);
-  background: var(--ud-color-bg-white);
+  background: var(--ud-color-bg-surface);
   /* The shadow level is unspecified; s4 matches the measured falloff (inferred). */
   box-shadow: var(--ud-shadow-down-s4);
   color: var(--ud-color-text);
@@ -146,14 +146,20 @@
   top: 23px;
 }
 
-/* Specified: top right, 16 from the top and right edge, sliding in from the right. Stack gap and order are inferred. */
+/*
+ * Specified: top right, 16 from the top and right edge, sliding in from the right. Stack gap and order are inferred.
+ * The fixed width keeps the host from collapsing when the last item leaves, which would shrink the absolutely
+ * positioned leaving item to its minimum content width.
+ */
 .ud-notification-host {
   position: fixed;
-  z-index: 1100;
+  /* toast.md:167 — notifications stack above dialogs too. */
+  z-index: 2000;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
   gap: 16px;
+  width: 420px;
   max-width: calc(100vw - 32px);
   pointer-events: none;
 }
@@ -168,8 +174,8 @@
 .ud-notification-enter-active,
 .ud-notification-leave-active {
   transition:
-    transform 0.3s ease-out,
-    opacity 0.3s ease-out;
+    transform var(--ud-motion-duration-slow) var(--ud-motion-ease-out),
+    opacity var(--ud-motion-duration-slow) var(--ud-motion-ease-out);
 }
 
 .ud-notification-enter-from,
@@ -181,6 +187,7 @@
 .ud-notification-leave-active {
   position: absolute;
   right: 0;
+  width: 100%;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,4 +1,4 @@
 import './theme.css'
 
 export { default as Badge } from './Badge.vue'
-export type { BadgeColor, BadgeDotSize, BadgePlacement } from './types'
+export type { BadgeColor, BadgeCornerPlacement, BadgeDotSize, BadgePlacement } from './types'

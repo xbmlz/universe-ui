@@ -35,7 +35,7 @@
 /* Timing is unspecified (inferred), matching the Element Plus dialog fade. */
 .ud-dialog-enter-active,
 .ud-dialog-leave-active {
-  transition: opacity 0.2s ease-out;
+  transition: opacity var(--ud-motion-duration-base) var(--ud-motion-ease-out);
 }
 
 .ud-dialog-enter-from,
@@ -66,7 +66,7 @@
   max-width: 100%;
   max-height: 100%;
   border-radius: var(--ud-radius-m);
-  background: var(--ud-color-bg-white);
+  background: var(--ud-color-bg-surface);
   /* The shadow level is unspecified (inferred). */
   box-shadow: var(--ud-shadow-down-s5);
   color: var(--ud-color-text);
@@ -186,7 +186,7 @@
 /* Measured: the header keeps 24 below the title above its divider, the footer 24 above the buttons. */
 .ud-dialog--overflow .ud-dialog__header {
   padding-bottom: 24px;
-  border-bottom: 1px solid var(--ud-color-border-card);
+  border-bottom: var(--ud-border-width) solid var(--ud-color-border-card);
 }
 
 .ud-dialog--overflow .ud-dialog__body {
@@ -198,7 +198,7 @@
 }
 
 .ud-dialog--overflow .ud-dialog__footer {
-  border-top: 1px solid var(--ud-color-border-card);
+  border-top: var(--ud-border-width) solid var(--ud-color-border-card);
 }
 
 .ud-dialog__footer {

@@ -1,4 +1,4 @@
 import './theme.css'
 
 export { default as NavigationMenu } from './NavigationMenu.vue'
-export type { NavMenuItem, NavMenuOrientation } from './types'
+export type { NavMenuAction, NavMenuItem, NavMenuOrientation } from './types'

@@ -1,0 +1,21 @@
+:root {
+  /* Base spacing scale, 2px grid. Components adopt these incrementally. */
+  --ud-space-0: 0;
+  --ud-space-1: 2px;
+  --ud-space-2: 4px;
+  --ud-space-3: 8px;
+  --ud-space-4: 12px;
+  --ud-space-5: 16px;
+  --ud-space-6: 20px;
+  --ud-space-7: 24px;
+  --ud-space-8: 32px;
+  --ud-space-9: 40px;
+  --ud-space-10: 48px;
+
+  /* Shared control heights, matching the button size scale. */
+  --ud-control-height-xs: 24px;
+  --ud-control-height-sm: 28px;
+  --ud-control-height-md: 32px;
+  --ud-control-height-lg: 40px;
+  --ud-control-height-xl: 48px;
+}

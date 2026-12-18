@@ -59,7 +59,7 @@
   border-radius: inherit;
   background: var(--ud-progress-color);
   /* Transition timing is unspecified (inferred). */
-  transition: width 0.3s ease;
+  transition: width var(--ud-motion-duration-slow) var(--ud-motion-ease-default);
 }
 
 /* Specified: indeterminate bars move along the track while growing and shrinking. Timing is inferred. */
@@ -113,7 +113,7 @@
 .ud-progress__ring-bar {
   stroke: var(--ud-progress-color);
   stroke-dasharray: var(--ud-progress-value) 100;
-  transition: stroke-dasharray 0.3s ease;
+  transition: stroke-dasharray var(--ud-motion-duration-slow) var(--ud-motion-ease-default);
 }
 
 .ud-progress--indeterminate .ud-progress__ring {

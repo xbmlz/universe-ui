@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import type { Component } from 'vue'
 import { Star } from '@icon-park/vue-next'
-import { computed, shallowRef } from 'vue'
+import { computed, shallowRef, useId } from 'vue'
+import { useLocale } from '../../config'
 import ParkIcon from '../../internal/park-icon.vue'
 
 /*
@@ -20,9 +21,12 @@ const {
   readonly = false,
   showText = false,
   texts,
-  emptyText = '点击评分',
+  emptyText,
   icon = Star,
-  label = '评分',
+  required = false,
+  error = false,
+  message,
+  label,
 } = defineProps<{
   count?: number
   allowHalf?: boolean
@@ -33,12 +37,25 @@ const {
   texts?: string[]
   emptyText?: string
   icon?: Component
+  required?: boolean
+  error?: boolean
+  message?: string
   label?: string
+}>()
+
+const emit = defineEmits<{
+  /** A user interaction picked a score (0 means cleared). */
+  change: [value: number]
 }>()
 
 const model = defineModel<number>({ default: 0 })
 
-const DEFAULT_TEXTS = ['很差', '较差', '一般', '较好', '很好']
+const locale = useLocale()
+const resolvedEmptyText = computed(() => emptyText ?? locale.value.rate.empty)
+const resolvedLabel = computed(() => label ?? locale.value.rate.label)
+const resolvedTexts = computed(() => texts ?? locale.value.rate.texts)
+const groupId = useId()
+const messageId = computed(() => `${groupId}-message`)
 
 const hover = shallowRef<number | null>(null)
 const items = computed(() => Array.from({ length: count }, (_, index) => index))
@@ -49,10 +66,10 @@ const text = computed(() => {
   if (!showText)
     return ''
   if (display.value <= 0)
-    return emptyText
+    return resolvedEmptyText.value
   /* A half star reads as the next whole star, per rate.md. */
   const index = Math.min(count - 1, Math.ceil(display.value) - 1)
-  return (texts ?? DEFAULT_TEXTS)[index] ?? ''
+  return resolvedTexts.value[index] ?? ''
 })
 
 function valueAt(index: number, event: PointerEvent | MouseEvent) {
@@ -77,18 +94,22 @@ function pick(event: MouseEvent, index: number) {
   if (!interactive.value)
     return
   const value = valueAt(index, event)
-  model.value = clearable && value === model.value
+  const next = clearable && value === model.value
     ? 0
     : value
+  model.value = next
+  emit('change', next)
 }
 
 /* A key press has no pointer position, so it always takes the whole star. */
 function pickKeyboard(index: number) {
   if (!interactive.value)
     return
-  model.value = clearable && model.value === index + 1
+  const next = clearable && model.value === index + 1
     ? 0
     : index + 1
+  model.value = next
+  emit('change', next)
 }
 
 function fillPercent(index: number) {
@@ -99,13 +120,21 @@ function fillPercent(index: number) {
 <template>
   <div
     class="ud-rate"
-    :class="{ 'ud-rate--disabled': disabled, 'ud-rate--readonly': readonly }"
+    :class="{
+      'ud-rate--disabled': disabled,
+      'ud-rate--readonly': readonly,
+      'ud-rate--error': error,
+      'ud-rate--required': required,
+    }"
   >
     <div
       class="ud-rate__stars"
       role="radiogroup"
-      :aria-label="label"
-      :aria-disabled="disabled || undefined"
+      :aria-label="resolvedLabel"
+      :aria-required="required ? 'true' : undefined"
+      :aria-invalid="error ? 'true' : undefined"
+      :aria-describedby="message ? messageId : undefined"
+      :aria-disabled="disabled ? 'true' : undefined"
     >
       <span
         v-for="index in items"
@@ -113,7 +142,7 @@ function fillPercent(index: number) {
         class="ud-rate__item"
         role="radio"
         :aria-checked="model === index + 1 || (allowHalf && model === index + 0.5)"
-        :aria-label="`${index + 1} 分`"
+        :aria-label="locale.rate.star(index + 1)"
         :tabindex="interactive ? 0 : -1"
         @pointermove="onHover($event, index)"
         @pointerleave="hover = null"
@@ -142,5 +171,12 @@ function fillPercent(index: number) {
       v-if="showText && text"
       class="ud-rate__text"
     >{{ text }}</span>
+    <p
+      v-if="message"
+      :id="messageId"
+      class="ud-input__message"
+    >
+      {{ message }}
+    </p>
   </div>
 </template>

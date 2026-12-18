@@ -1,0 +1,437 @@
+/*
+ * Specified in table.md: header text 14px Medium N600, body text 14px Regular,
+ * row padding 8 / 12 / 16px by size, optional 1px N900*15% borders and stripes,
+ * and a centered group header row above the leaf headers.
+ *
+ * Measured from the design figures: default / compact / loose body rows are
+ * 47px / 39px / 55px, the header is the same height as a default row, body text
+ * starts 12px inside the cell, hover and striped rows are Background 2
+ * (#F5F6F7), and a hovered group row is Fill Secondary (#E9E9EA).
+ */
+.ud-table {
+  --ud-table-padding-y: 12px;
+  --ud-table-padding-x: 12px;
+  --ud-table-border-color: var(--ud-color-text-a15);
+  --ud-table-header-color: var(--ud-color-text-secondary);
+  --ud-table-text-color: var(--ud-color-text);
+  --ud-table-hover-bg: var(--ud-color-bg-2);
+  --ud-table-striped-bg: var(--ud-color-bg-2);
+  --ud-table-group-hover-bg: var(--ud-color-fill-secondary);
+  --ud-table-nested-bg: var(--ud-color-bg-2);
+  --ud-table-font-size: var(--ud-font-size-body);
+
+  display: block;
+  width: 100%;
+  overflow: auto;
+  color: var(--ud-table-text-color);
+  font-family: var(--ud-font-family);
+  font-size: var(--ud-table-font-size);
+  line-height: var(--ud-line-body);
+}
+
+.ud-table--compact {
+  --ud-table-padding-y: 8px;
+}
+
+.ud-table--loose {
+  --ud-table-padding-y: 16px;
+}
+
+/* Reset host-page table rules; docs render components inside markdown .vp-doc. */
+.ud-table .ud-table__table {
+  display: table;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: transparent;
+  table-layout: auto;
+}
+
+.ud-table--bordered .ud-table__table {
+  border: var(--ud-border-width) solid var(--ud-table-border-color);
+}
+
+.ud-table .ud-table__th {
+  box-sizing: border-box;
+  margin: 0;
+  padding: var(--ud-table-padding-y) var(--ud-table-padding-x);
+  border: 0;
+  border-bottom: var(--ud-border-width) solid var(--ud-table-border-color);
+  background: var(--ud-color-bg-surface);
+  color: var(--ud-table-header-color);
+  font-weight: var(--ud-font-weight-medium);
+  text-align: left;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.ud-table--bordered .ud-table__th + .ud-table__th,
+.ud-table--bordered .ud-table__td + .ud-table__td {
+  border-left: var(--ud-border-width) solid var(--ud-table-border-color);
+}
+
+/* The outer table already draws the final bottom edge; keep the last row from
+ * stacking a second border against it. A tfoot keeps its own border-top. */
+.ud-table--bordered .ud-table__table tbody tr:last-child > td {
+  border-bottom: 0;
+}
+
+/* table.md: with an internal scroll the header row stays pinned while the body moves.
+ * The outer table top border scrolls away with the content, so the pinned first
+ * header row paints its own 1px top edge without changing the 47px row height. */
+.ud-table--scroll.ud-table--bordered .ud-table__table {
+  border-top: 0;
+}
+
+.ud-table--scroll.ud-table--bordered .ud-table__head tr:first-child > .ud-table__th {
+  box-shadow: inset 0 var(--ud-border-width) 0 var(--ud-table-border-color);
+}
+
+.ud-table--scroll.ud-table--bordered .ud-table__head tr:first-child > .ud-table__th.is-fixed-left-edge {
+  box-shadow:
+    inset 0 var(--ud-border-width) 0 var(--ud-table-border-color),
+    var(--ud-shadow-right-s4);
+}
+
+.ud-table--scroll.ud-table--bordered .ud-table__head tr:first-child > .ud-table__th.is-fixed-right-edge {
+  box-shadow:
+    inset 0 var(--ud-border-width) 0 var(--ud-table-border-color),
+    var(--ud-shadow-left-s4);
+}
+
+.ud-table--scroll .ud-table__th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+/* Fixed columns stay at the edge while the rest scrolls horizontally. They need
+ * an opaque surface, otherwise the columns scrolling underneath show through. */
+.ud-table .ud-table__td.is-fixed-left,
+.ud-table .ud-table__td.is-fixed-right {
+  position: sticky;
+  z-index: 2;
+  background: var(--ud-color-bg-surface);
+}
+
+.ud-table .ud-table__table .ud-table__row:hover > .ud-table__td.is-fixed-left,
+.ud-table .ud-table__table .ud-table__row:hover > .ud-table__td.is-fixed-right {
+  background: var(--ud-table-hover-bg);
+}
+
+.ud-table--striped .ud-table__table .ud-table__row:nth-child(even):not(:hover) > .ud-table__td.is-fixed-left,
+.ud-table--striped .ud-table__table .ud-table__row:nth-child(even):not(:hover) > .ud-table__td.is-fixed-right {
+  background: var(--ud-table-striped-bg);
+}
+
+.ud-table .ud-table__table .ud-table__row.is-expanded > .ud-table__td.is-fixed-left,
+.ud-table .ud-table__table .ud-table__row.is-expanded > .ud-table__td.is-fixed-right {
+  background: var(--ud-color-bg-1);
+}
+
+/* Only the fixed column touching the scrollable region carries the lateral shadow. */
+.ud-table .ud-table__td.is-fixed-left-edge,
+.ud-table .ud-table__th.is-fixed-left-edge {
+  box-shadow: var(--ud-shadow-right-s4);
+}
+
+.ud-table .ud-table__td.is-fixed-right-edge,
+.ud-table .ud-table__th.is-fixed-right-edge {
+  box-shadow: var(--ud-shadow-left-s4);
+}
+
+.ud-table .ud-table__th.is-fixed-left,
+.ud-table .ud-table__th.is-fixed-right {
+  position: sticky;
+  z-index: 3;
+  background: var(--ud-color-bg-surface);
+}
+
+.ud-table .ud-table__th.is-fixed-left.is-sorted,
+.ud-table .ud-table__th.is-fixed-right.is-sorted {
+  background: var(--ud-color-bg-surface);
+}
+
+.ud-table__th.is-sortable {
+  cursor: pointer;
+}
+
+.ud-table__th.is-sorted {
+  color: var(--ud-table-text-color);
+}
+
+.ud-table__th-content {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ud-table__sort {
+  display: inline-flex;
+  flex-direction: column;
+  color: var(--ud-color-text-secondary);
+  font-size: 10px;
+  line-height: 1;
+}
+
+.ud-table__sort .is-active {
+  color: var(--ud-color-brand-text);
+}
+
+.ud-table .ud-table__table .ud-table__td {
+  box-sizing: border-box;
+  margin: 0;
+  padding: var(--ud-table-padding-y) var(--ud-table-padding-x);
+  border: 0;
+  border-bottom: var(--ud-border-width) solid var(--ud-table-border-color);
+  background: transparent;
+  vertical-align: middle;
+}
+
+/* Reset host-page row borders and hover/zebra backgrounds before applying the table's own states. */
+.ud-table .ud-table__table thead tr,
+.ud-table .ud-table__table tbody tr,
+.ud-table .ud-table__table tfoot tr {
+  border: 0;
+}
+
+/* Every cell starts without a host border; the table applies its own dividers. */
+.ud-table .ud-table__table td {
+  box-sizing: border-box;
+  border: 0;
+  background: transparent;
+}
+
+.ud-table .ud-table__table .ud-table__row {
+  background: transparent;
+}
+
+.ud-table .ud-table__table .ud-table__row:hover {
+  background: var(--ud-table-hover-bg);
+}
+
+.ud-table--striped .ud-table__table .ud-table__row:nth-child(even):not(:hover) {
+  background: var(--ud-table-striped-bg);
+}
+
+.ud-table .ud-table__empty {
+  padding: 48px var(--ud-table-padding-x);
+  color: var(--ud-color-text-secondary);
+  text-align: center;
+}
+
+/* table.md: a column drag handle appears on header hover; the dragged header fades. */
+.ud-table__col-drag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  margin-right: 4px;
+  color: var(--ud-color-text-secondary);
+  cursor: grab;
+  opacity: 0;
+}
+
+.ud-table__th:hover .ud-table__col-drag {
+  opacity: 1;
+}
+
+.ud-table__th.is-dragging {
+  opacity: 0.5;
+}
+
+/* table.md: the drag handle appears on row hover; the dragged row fades to 50%. */
+.ud-table .ud-table__drag-cell {
+  box-sizing: border-box;
+  width: 24px;
+  min-width: 24px;
+  max-width: 24px;
+  padding-right: 0;
+  padding-left: 8px;
+}
+
+.ud-table__drag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  color: var(--ud-color-text-secondary);
+  cursor: grab;
+  opacity: 0;
+}
+
+.ud-table__row:hover .ud-table__drag,
+.ud-table__drag:focus-visible {
+  opacity: 1;
+}
+
+.ud-table__row.is-dragging {
+  opacity: 0.5;
+}
+
+/* table.md: a group row spans the table, takes N100 and toggles on any click. */
+.ud-table .ud-table__group > td {
+  box-sizing: border-box;
+  height: calc(var(--ud-table-padding-y) * 2 + var(--ud-line-body) + var(--ud-border-width));
+  padding: var(--ud-table-padding-y) var(--ud-table-padding-x);
+  border: 0;
+  border-bottom: var(--ud-border-width) solid var(--ud-table-border-color);
+  background: var(--ud-color-bg-1);
+  cursor: pointer;
+}
+
+.ud-table .ud-table__group:hover > td {
+  background: var(--ud-table-group-hover-bg);
+}
+
+.ud-table__group-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  color: var(--ud-color-text);
+  font-weight: var(--ud-font-weight-medium);
+}
+
+.ud-table__group-count {
+  color: var(--ud-color-text-secondary);
+  font-weight: var(--ud-font-weight-regular);
+}
+
+/* table.md: the summary row can sit at the top or bottom and stays put while scrolling. */
+.ud-table .ud-table__summary-row > td {
+  padding: var(--ud-table-padding-y) var(--ud-table-padding-x);
+  border: 0;
+  border-bottom: var(--ud-border-width) solid var(--ud-table-border-color);
+  background: var(--ud-color-bg-1);
+  color: var(--ud-color-text);
+  font-weight: var(--ud-font-weight-medium);
+}
+
+.ud-table tfoot .ud-table__summary-row > td {
+  border-top: var(--ud-border-width) solid var(--ud-table-border-color);
+  border-bottom: 0;
+}
+
+.ud-table--scroll tfoot .ud-table__summary-row > td {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+}
+
+/* table.md: the expand column is 28px; the nested row uses N50 and aligns with the first cell. */
+.ud-table .ud-table__expand {
+  box-sizing: border-box;
+  width: 28px;
+  min-width: 28px;
+  max-width: 28px;
+  padding-right: 0;
+  padding-left: 8px;
+}
+
+.ud-table__expand-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border: 0;
+  border-radius: var(--ud-radius-xs);
+  background: transparent;
+  color: var(--ud-color-text-secondary);
+  cursor: pointer;
+}
+
+.ud-table__expand-toggle:hover {
+  background: var(--ud-color-bg-1);
+  color: var(--ud-color-text);
+}
+
+.ud-table .ud-table__nested > td {
+  padding: var(--ud-table-padding-y) var(--ud-table-padding-x) calc(var(--ud-table-padding-y) + 4px);
+  border-top: 0;
+  background: var(--ud-table-nested-bg);
+}
+
+/* table.md: the tree toggle lives in the first column; an expanded row is highlighted. */
+.ud-table__tree {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+}
+
+.ud-table__tree-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  margin-right: 4px;
+  border: 0;
+  border-radius: var(--ud-radius-xs);
+  background: transparent;
+  color: var(--ud-color-text-secondary);
+  cursor: pointer;
+}
+
+.ud-table__tree-toggle:hover {
+  background: var(--ud-color-bg-1);
+  color: var(--ud-color-text);
+}
+
+.ud-table__tree-spacer {
+  display: inline-block;
+  width: 16px;
+  margin-right: 4px;
+}
+
+.ud-table .ud-table__table .ud-table__row.is-expanded {
+  background: var(--ud-color-bg-1);
+}
+
+/* table.md: the selection column is fixed at 40px. */
+.ud-table .ud-table__selection {
+  box-sizing: border-box;
+  width: 40px;
+  min-width: 40px;
+  max-width: 40px;
+  padding-right: 0;
+  padding-left: 12px;
+  text-align: left;
+}
+
+/* table.md: the batch bar slides out after a selection and sticks to the bottom. */
+.ud-table__batch {
+  position: sticky;
+  bottom: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+  padding: 8px 12px;
+  border-top: var(--ud-border-width) solid var(--ud-table-border-color);
+  background: var(--ud-color-bg-surface);
+  box-shadow: var(--ud-shadow-up-s1);
+}
+
+.ud-table__batch-count {
+  color: var(--ud-color-text-secondary);
+  font-size: var(--ud-font-size-body-sm);
+}
+
+.ud-table__batch-clear {
+  margin-left: auto;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: var(--ud-radius-xs);
+  background: transparent;
+  color: var(--ud-color-brand-text);
+  font: inherit;
+  cursor: pointer;
+}

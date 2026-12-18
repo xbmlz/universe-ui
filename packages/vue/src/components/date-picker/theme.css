@@ -1,0 +1,646 @@
+.ud-date-picker {
+  --ud-date-picker-height: var(--ud-control-height-md);
+  --ud-date-picker-min-width: 240px;
+  --ud-date-picker-max-width: 600px;
+  --ud-date-picker-padding-inline: var(--ud-space-4);
+  --ud-date-picker-radius: var(--ud-radius-s);
+  --ud-date-picker-bg: var(--ud-color-bg-surface);
+  --ud-date-picker-border: var(--ud-color-border);
+  --ud-date-picker-border-hover: var(--ud-color-brand);
+  --ud-date-picker-border-focus: var(--ud-color-brand);
+  --ud-date-picker-color: var(--ud-color-text);
+  --ud-date-picker-placeholder: var(--ud-color-text-placeholder);
+  --ud-date-picker-icon-color: var(--ud-color-text-secondary);
+  --ud-date-picker-icon-size: var(--ud-icon-size-xs);
+  --ud-date-picker-clear-size: 12px;
+  --ud-date-picker-font-size: var(--ud-font-size-body);
+  --ud-date-picker-line-height: var(--ud-line-body);
+  --ud-date-picker-label-gap: 8px;
+  --ud-date-picker-message-gap: 2px;
+  --ud-date-picker-message-color: var(--ud-color-text-secondary);
+  --ud-date-picker-required-color: var(--ud-color-danger);
+
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  min-width: var(--ud-date-picker-min-width);
+  max-width: var(--ud-date-picker-max-width);
+  color: var(--ud-date-picker-color);
+  font-family: inherit;
+  font-size: var(--ud-font-size-body);
+  font-weight: var(--ud-font-weight-regular);
+  line-height: var(--ud-line-body);
+}
+
+.ud-date-picker--sm {
+  --ud-date-picker-height: var(--ud-control-height-sm);
+  --ud-date-picker-padding-inline: var(--ud-space-3);
+  --ud-date-picker-icon-size: 14px;
+  --ud-date-picker-clear-size: 10.5px;
+  --ud-date-picker-font-size: var(--ud-font-size-caption);
+  --ud-date-picker-line-height: var(--ud-line-caption);
+}
+
+.ud-date-picker--lg {
+  --ud-date-picker-height: var(--ud-control-height-lg);
+  --ud-date-picker-icon-size: var(--ud-icon-size-sm);
+  --ud-date-picker-clear-size: 15px;
+  --ud-date-picker-font-size: var(--ud-font-size-h4);
+  --ud-date-picker-line-height: var(--ud-line-h4);
+}
+
+.ud-date-picker--error {
+  --ud-date-picker-border: var(--ud-color-danger);
+  --ud-date-picker-border-hover: var(--ud-color-danger);
+  --ud-date-picker-border-focus: var(--ud-color-danger);
+  --ud-date-picker-message-color: var(--ud-color-danger);
+}
+
+.ud-date-picker--disabled,
+.ud-date-picker--readonly {
+  --ud-date-picker-bg: var(--ud-color-fill-disabled);
+  --ud-date-picker-border-hover: var(--ud-color-border);
+  --ud-date-picker-border-focus: var(--ud-color-border);
+}
+
+.ud-date-picker--disabled {
+  --ud-date-picker-color: var(--ud-color-text-placeholder);
+}
+
+.ud-date-picker__label {
+  margin: 0 0 var(--ud-date-picker-label-gap);
+  color: var(--ud-color-text);
+}
+
+.ud-date-picker__required {
+  margin-right: 4px;
+  color: var(--ud-date-picker-required-color);
+}
+
+.ud-date-picker__control {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: var(--ud-date-picker-height);
+  padding: 0 var(--ud-date-picker-padding-inline);
+  border: var(--ud-border-width) solid var(--ud-date-picker-border);
+  border-radius: var(--ud-date-picker-radius);
+  background: var(--ud-date-picker-bg);
+  color: inherit;
+  cursor: text;
+}
+
+.ud-date-picker__control:hover {
+  border-color: var(--ud-date-picker-border-hover);
+}
+
+.ud-date-picker:focus-within .ud-date-picker__control,
+.ud-date-picker--open .ud-date-picker__control {
+  border-color: var(--ud-date-picker-border-focus);
+}
+
+.ud-date-picker--disabled .ud-date-picker__control {
+  cursor: not-allowed;
+}
+
+.ud-date-picker--readonly .ud-date-picker__control {
+  cursor: default;
+}
+
+.ud-date-picker__input {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: var(--ud-date-picker-font-size);
+  line-height: var(--ud-date-picker-line-height);
+  cursor: inherit;
+}
+
+.ud-date-picker__input::placeholder {
+  color: var(--ud-date-picker-placeholder);
+}
+
+.ud-date-picker__input:disabled {
+  cursor: not-allowed;
+}
+
+.ud-date-picker__clear {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--ud-date-picker-clear-size);
+  height: var(--ud-date-picker-clear-size);
+  padding: 0;
+  border: 0;
+  border-radius: var(--ud-radius-full);
+  background: transparent;
+  color: var(--ud-color-text-placeholder);
+  font-size: var(--ud-date-picker-clear-size);
+  cursor: pointer;
+}
+
+.ud-date-picker__clear:hover {
+  color: var(--ud-color-text-secondary);
+}
+
+.ud-date-picker__calendar-icon {
+  flex: none;
+  color: var(--ud-date-picker-icon-color);
+  font-size: var(--ud-date-picker-icon-size);
+}
+
+.ud-date-picker__panel {
+  /* Teleport moves the panel outside the root, so it cannot inherit the
+   * component variables above. Restate every value the panel uses here. */
+  --ud-date-picker-panel-pad: 12px;
+  --ud-date-picker-panel-radius: 12px;
+  --ud-date-picker-cell-size: 36px;
+  --ud-date-picker-cell-gap: 0px;
+  --ud-date-picker-calendar-width: 252px;
+  --ud-date-picker-calendar-gap: 40px;
+  --ud-date-picker-body-gap: 14px;
+  --ud-date-picker-weekday-color: var(--ud-color-text-secondary);
+  --ud-date-picker-cell-color: var(--ud-color-text);
+  --ud-date-picker-cell-outside: var(--ud-color-text-placeholder);
+  --ud-date-picker-cell-disabled: var(--ud-color-text-disabled);
+  --ud-date-picker-cell-hover: var(--ud-color-fill-tertiary);
+  --ud-date-picker-cell-selected: var(--ud-color-brand);
+  --ud-date-picker-cell-selected-color: var(--ud-color-text-inverse);
+  --ud-date-picker-cell-range: var(--ud-color-brand-a15);
+  --ud-date-picker-cell-range-color: var(--ud-color-brand-text);
+  --ud-date-picker-cell-preview: var(--ud-color-brand-a8);
+  --ud-date-picker-today-ring: var(--ud-color-brand);
+  --ud-date-picker-footer-border: var(--ud-color-border-card);
+  --ud-date-picker-shortcut-color: var(--ud-color-brand-text);
+  --ud-date-picker-time-column-width: 72px;
+  /* The time block ignores the panel padding: its rules run from the top
+   * border down to the footer's rule, as in the spec. */
+  --ud-date-picker-time-height: 309px;
+  --ud-date-picker-footer-gap: 12px;
+  --ud-date-picker-time-top-pad: 12px;
+  --ud-date-picker-time-option-height: var(--ud-control-height-md);
+  --ud-date-picker-time-label-height: var(--ud-control-height-sm);
+  --ud-date-picker-time-scrollbar-inset: 3px;
+  --ud-date-picker-time-list-pad-top: 8px;
+  --ud-date-picker-time-option-pad: 12px;
+  --ud-date-picker-time-option-pad-end: 14px;
+
+  position: fixed;
+  box-sizing: border-box;
+  max-width: calc(100vw - 16px);
+  padding: var(--ud-date-picker-panel-pad);
+  border: var(--ud-border-width) solid var(--ud-color-border-card);
+  border-radius: var(--ud-date-picker-panel-radius);
+  background: var(--ud-color-bg-surface);
+  color: var(--ud-color-text);
+  font-family: var(--ud-font-family);
+  font-size: var(--ud-font-size-body);
+  line-height: var(--ud-line-body);
+  box-shadow: var(--ud-shadow-down-s4);
+}
+
+.ud-date-picker__body {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ud-date-picker-body-gap);
+}
+
+/* Narrow viewports: a range folds to one calendar with a start / end switch. */
+.ud-date-picker__sides {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 96px;
+}
+
+.ud-date-picker__side {
+  padding: 6px 10px;
+  border: 0;
+  border-radius: var(--ud-radius-xs);
+  background: transparent;
+  color: var(--ud-color-text-secondary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ud-date-picker__side:hover {
+  background: var(--ud-color-bg-1);
+}
+
+.ud-date-picker__side.is-active {
+  background: var(--ud-color-brand-subtle);
+  color: var(--ud-color-brand-text);
+}
+
+.ud-date-picker__panels {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ud-date-picker-calendar-gap);
+}
+
+.ud-date-picker__calendar {
+  width: var(--ud-date-picker-calendar-width);
+  min-width: 0;
+}
+
+.ud-date-picker__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 28px;
+  margin-bottom: 4px;
+}
+
+.ud-date-picker__nav-group {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+}
+
+.ud-date-picker__nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ud-radius-s);
+  background: transparent;
+  color: var(--ud-color-text-secondary);
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.ud-date-picker__nav:hover {
+  background: var(--ud-color-fill-tertiary);
+  color: var(--ud-color-text);
+}
+
+.ud-date-picker__title {
+  display: inline-flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+  height: 32px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: var(--ud-radius-s);
+  background: transparent;
+  color: var(--ud-color-text);
+  font: inherit;
+  font-size: var(--ud-font-size-body);
+  font-weight: var(--ud-font-weight-medium);
+  cursor: pointer;
+}
+
+.ud-date-picker__title:hover {
+  background: var(--ud-color-fill-tertiary);
+  color: var(--ud-color-brand-text);
+}
+
+.ud-date-picker__title span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ud-date-picker__weekdays,
+.ud-date-picker__grid {
+  display: grid;
+  grid-template-columns: repeat(7, var(--ud-date-picker-cell-size));
+  gap: var(--ud-date-picker-cell-gap);
+  justify-content: space-between;
+}
+
+.ud-date-picker__weekdays {
+  height: 36px;
+  align-items: center;
+}
+
+.ud-date-picker__weekday {
+  color: var(--ud-date-picker-weekday-color);
+  font-size: var(--ud-font-size-caption);
+  line-height: var(--ud-line-caption);
+  text-align: center;
+}
+
+.ud-date-picker__cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--ud-date-picker-cell-size);
+  height: var(--ud-date-picker-cell-size);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ud-date-picker-cell-color);
+  font: inherit;
+  font-size: var(--ud-font-size-body-sm);
+  line-height: var(--ud-line-body-sm);
+  cursor: pointer;
+  isolation: isolate;
+}
+
+.ud-date-picker__cell:hover:not(:disabled):not(.is-selected) {
+  border-radius: var(--ud-radius-full);
+  background: var(--ud-date-picker-cell-hover);
+}
+
+.ud-date-picker__cell.is-outside {
+  color: var(--ud-date-picker-cell-outside);
+}
+
+.ud-date-picker__cell.is-disabled {
+  color: var(--ud-date-picker-cell-disabled);
+  cursor: not-allowed;
+}
+
+/* The range is painted behind the cell so the selected day stays a
+ * separate blue circle inside the light-blue band. */
+.ud-date-picker__cell::before {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  background: transparent;
+  content: '';
+  pointer-events: none;
+}
+
+.ud-date-picker__cell.is-range::before,
+.ud-date-picker__cell.is-range-start::before,
+.ud-date-picker__cell.is-range-end::before,
+.ud-date-picker__cell.is-preview::before {
+  inset: 3px 0;
+  background: var(--ud-date-picker-cell-range);
+}
+
+.ud-date-picker__cell.is-preview::before {
+  background: var(--ud-date-picker-cell-preview);
+}
+
+/* End circles stay separate from the range. Each contiguous interior week
+ * segment gets its own capsule with a rounded cap at both visible ends. */
+.ud-date-picker__cell.is-range-row-start::before {
+  border-radius: var(--ud-radius-full) 0 0 var(--ud-radius-full);
+}
+
+.ud-date-picker__cell.is-range-row-end::before {
+  border-radius: 0 var(--ud-radius-full) var(--ud-radius-full) 0;
+}
+
+.ud-date-picker__cell.is-range,
+.ud-date-picker__cell.is-preview {
+  color: var(--ud-date-picker-cell-range-color);
+}
+
+.ud-date-picker__cell.is-today:not(.is-selected)::after {
+  position: absolute;
+  z-index: -1;
+  inset: 2px;
+  box-sizing: border-box;
+  border: var(--ud-border-width) solid var(--ud-date-picker-today-ring);
+  border-radius: var(--ud-radius-full);
+  content: '';
+  pointer-events: none;
+}
+
+.ud-date-picker__cell.is-selected {
+  z-index: 1;
+  color: var(--ud-date-picker-cell-selected-color);
+}
+
+.ud-date-picker__cell.is-selected::after {
+  position: absolute;
+  z-index: -1;
+  inset: 2px;
+  border-radius: var(--ud-radius-full);
+  background: var(--ud-date-picker-cell-selected);
+  content: '';
+  pointer-events: none;
+}
+
+.ud-date-picker__month-grid,
+.ud-date-picker__year-grid {
+  display: grid;
+  gap: 8px;
+  min-height: 252px;
+  align-content: center;
+}
+
+.ud-date-picker__month-grid {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.ud-date-picker__year-grid {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.ud-date-picker__month-cell,
+.ud-date-picker__year-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--ud-radius-s);
+  background: transparent;
+  color: var(--ud-date-picker-cell-color);
+  font: inherit;
+  font-size: var(--ud-font-size-body);
+  cursor: pointer;
+}
+
+.ud-date-picker__month-cell:hover,
+.ud-date-picker__year-cell:hover {
+  background: var(--ud-date-picker-cell-hover);
+}
+
+.ud-date-picker__month-cell.is-selected,
+.ud-date-picker__year-cell.is-selected {
+  background: var(--ud-date-picker-cell-selected);
+  color: var(--ud-date-picker-cell-selected-color);
+}
+
+.ud-date-picker__time {
+  display: flex;
+  flex: none;
+  box-sizing: border-box;
+  height: var(--ud-date-picker-time-height);
+  margin: calc(var(--ud-date-picker-panel-pad) * -1) calc(var(--ud-date-picker-panel-pad) * -1)
+    calc(var(--ud-date-picker-footer-gap) * -1) 0;
+  padding-top: var(--ud-date-picker-time-top-pad);
+  border-left: var(--ud-border-width) solid var(--ud-date-picker-footer-border);
+}
+
+.ud-date-picker__time-column {
+  display: flex;
+  flex: none;
+  box-sizing: border-box;
+  flex-direction: column;
+  width: var(--ud-date-picker-time-column-width);
+  height: 100%;
+}
+
+.ud-date-picker__time-scroll {
+  flex: 1;
+  min-height: 0;
+}
+
+/* The thumb is inset from the column's separator line, and options reserve the
+   same strip so the check mark stops just short of it instead of underneath. */
+.ud-date-picker__time-scroll .ud-scrollbar__track--vertical {
+  right: var(--ud-date-picker-time-scrollbar-inset);
+}
+
+.ud-date-picker__time-scroll .ud-scrollbar__view {
+  display: flex;
+  flex-direction: column;
+  /* Breathing room under the hr / min / sec labels, as in the spec. */
+  padding-top: var(--ud-date-picker-time-list-pad-top);
+}
+
+.ud-date-picker__time-label {
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: var(--ud-date-picker-time-label-height);
+  padding: 0 var(--ud-date-picker-time-option-pad-end) 0 var(--ud-date-picker-time-option-pad);
+  color: var(--ud-date-picker-weekday-color);
+  font-size: var(--ud-font-size-caption);
+  line-height: var(--ud-line-caption);
+}
+
+.ud-date-picker__time-column + .ud-date-picker__time-column {
+  border-left: var(--ud-border-width) solid var(--ud-date-picker-footer-border);
+}
+
+.ud-date-picker__time-option {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: var(--ud-date-picker-time-option-height);
+  /* Leaves the scrollbar gutter free so the check never sits under the thumb. */
+  padding: 0 var(--ud-date-picker-time-option-pad-end) 0 var(--ud-date-picker-time-option-pad);
+  border: 0;
+  border-radius: var(--ud-radius-xs);
+  background: transparent;
+  color: var(--ud-date-picker-cell-color);
+  font: inherit;
+  font-size: var(--ud-font-size-body-sm);
+  cursor: pointer;
+}
+
+.ud-date-picker__time-option:hover {
+  background: var(--ud-date-picker-cell-hover);
+}
+
+.ud-date-picker__time-option.is-selected {
+  background: transparent;
+  color: var(--ud-date-picker-shortcut-color);
+}
+
+.ud-date-picker__footer {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: var(--ud-date-picker-footer-gap) calc(var(--ud-date-picker-panel-pad) * -1)
+    calc(var(--ud-date-picker-panel-pad) * -1);
+  padding: 11px var(--ud-date-picker-panel-pad);
+  border-top: var(--ud-border-width) solid var(--ud-date-picker-footer-border);
+}
+
+.ud-date-picker__today,
+.ud-date-picker__shortcut {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ud-date-picker-shortcut-color);
+  font: inherit;
+  font-size: var(--ud-font-size-body-sm);
+  cursor: pointer;
+}
+
+.ud-date-picker__today:hover,
+.ud-date-picker__shortcut:hover {
+  color: var(--ud-color-brand-text-hover);
+}
+
+.ud-date-picker__shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+
+.ud-date-picker__footer-gap {
+  flex: 1 1 auto;
+}
+
+.ud-date-picker__cancel,
+.ud-date-picker__done {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: var(--ud-radius-m);
+  font: inherit;
+  font-size: var(--ud-font-size-body-sm);
+  cursor: pointer;
+}
+
+.ud-date-picker__cancel {
+  border: var(--ud-border-width) solid var(--ud-color-border);
+  background: var(--ud-color-bg-surface);
+  color: var(--ud-color-text);
+}
+
+.ud-date-picker__cancel:hover {
+  border-color: var(--ud-date-picker-border-hover);
+  color: var(--ud-date-picker-border-hover);
+}
+
+.ud-date-picker__done {
+  border: var(--ud-border-width) solid var(--ud-date-picker-cell-selected);
+  background: var(--ud-date-picker-cell-selected);
+  color: var(--ud-date-picker-cell-selected-color);
+}
+
+.ud-date-picker__done:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+.ud-date-picker__done:disabled {
+  border-color: var(--ud-color-fill-disabled);
+  background: var(--ud-color-fill-disabled);
+  color: var(--ud-color-text-disabled);
+  cursor: not-allowed;
+}
+
+.ud-date-picker__message {
+  margin: var(--ud-date-picker-message-gap) 0 0;
+  color: var(--ud-date-picker-message-color);
+  font-size: var(--ud-font-size-caption);
+  line-height: var(--ud-line-caption);
+}

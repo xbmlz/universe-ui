@@ -178,7 +178,7 @@ Card 用于把同维度的信息聚合成一个容器，通过描边、背景或
 | `--ud-card-padding` | 内容边距，由 `padding` 覆盖 | `12px` |
 | `--ud-card-gap` | 标题与内容、内容模块之间的间距 | `12px` |
 | `--ud-card-radius` | 圆角，由 `radius` 覆盖 | `--ud-radius-s` |
-| `--ud-card-bg` | 卡片背景，由 `surface` 覆盖 | `--ud-color-bg-white` |
+| `--ud-card-bg` | 卡片背景，由 `surface` 覆盖 | `--ud-color-bg-surface` |
 | `--ud-card-border` | 描边颜色，配图取样 #DFE0E2 | `--ud-color-border-card` |
 | `--ud-card-ring` | 当前描边颜色，悬停与选中时改为品牌色 | `--ud-card-border` |
 | `--ud-card-shadow` | 当前投影 | `0 0 transparent` |

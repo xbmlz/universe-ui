@@ -96,7 +96,7 @@ description: 按时间顺序垂直展示一系列事件，适合追溯与操作�
 
 | 状态 | 文案（规范英文） | 默认中文 |
 | --- | --- | --- |
-| Normal | N nodes are collected + ↓ | 已收起 N 个节点 + ↓ |
+| Normal | N nodes are collected + ↓ | Collapsed N nodes + ↓ |
 | Hover | 同 Normal，仅变品牌色 | 同左 |
 | Loading | It is unfolding. + spinner | 正在展开 + spinner |
 
@@ -114,9 +114,9 @@ Loading 用 `collapse-loading` 由宿主控制异步展开。
 | `direction` | 内容相对轴线的位置；`alternate` 为左右交替 | `right \| left \| alternate` | `right` |
 | `spacing` | 相邻节点间距 | `compact \| normal \| loose` | `normal` |
 | `collapseTail` | 折叠末端节点个数；为 0 时不折叠 | `number` | `0` |
-| `expandText` | 自定义展开文案前缀；不传时为「已收起 N 个节点」 | `string` | - |
-| `collapseText` | 收起按钮文案 | `string` | `收起` |
-| `loadingText` | 展开 loading 文案（规范：It is unfolding.） | `string` | `正在展开` |
+| `expandText` | 自定义展开文案前缀；不传时为「Collapsed N nodes」 | `string` | - |
+| `collapseText` | 收起按钮文案 | `string` | `'Collapse'` |
+| `loadingText` | 展开 loading 文案（规范：It is unfolding.） | `string` | `'Expanding'` |
 | `collapseLoading` | 展开过程 loading；为 true 时显示 spinner 且暂不展开节点 | `boolean` | `false` |
 
 ### Timeline Events
@@ -138,7 +138,7 @@ Loading 用 `collapse-loading` 由宿主控制异步展开。
 | --- | --- | --- | --- |
 | `title` | 节点标题 | `string` | - |
 | `time` | 节点时间 | `string` | - |
-| `status` | 节点状态 | `wait \| process \| finish \| success \| warning \| error \| failed \| loading` | `wait` |
+| `status` | 节点状态 | `wait \| process \| finish \| secondary \| success \| warning \| error \| failed \| loading` | `wait` |
 
 ### TimelineItem Slots
 

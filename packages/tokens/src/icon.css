@@ -1,0 +1,15 @@
+:root {
+  /* Icon output sizes from design/design-language/icon.md; 24px is the drawing grid. */
+  --ud-icon-size-xs: 16px;
+  --ud-icon-size-sm: 20px;
+  --ud-icon-size-md: 24px;
+  --ud-icon-size-lg: 32px;
+
+  /* Stroke widths: 2px line icons, 4px filled strokes, 1.5px complex icons. */
+  --ud-icon-stroke-width: 2px;
+  --ud-icon-stroke-width-bold: 4px;
+  --ud-icon-stroke-width-complex: 1.5px;
+  /* 24px grid: 22px active area plus a 1px gap. */
+  --ud-icon-active-area: 22px;
+  --ud-icon-gap: 1px;
+}

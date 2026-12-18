@@ -1,0 +1,61 @@
+.ud-signature-pad {
+  --ud-signature-pad-height: 180px;
+
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  overflow: hidden;
+  border: var(--ud-border-width) solid var(--ud-color-border);
+  border-radius: var(--ud-radius-s);
+  background: var(--ud-color-bg-surface);
+  color: var(--ud-color-text);
+  font-family: var(--ud-font-family);
+  font-size: var(--ud-font-size-body);
+  line-height: var(--ud-line-body);
+}
+
+.ud-signature-pad__canvas {
+  position: relative;
+  width: 100%;
+  height: var(--ud-signature-pad-height);
+}
+
+.ud-signature-pad__surface {
+  display: block;
+  width: 100%;
+  height: 100%;
+  color: var(--ud-color-text);
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.ud-signature-pad__placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--ud-space-5);
+  color: var(--ud-color-text-placeholder);
+  pointer-events: none;
+  text-align: center;
+}
+
+.ud-signature-pad__actions {
+  position: absolute;
+  top: var(--ud-space-3);
+  right: var(--ud-space-3);
+  display: flex;
+  align-items: center;
+  gap: var(--ud-space-2);
+}
+
+.ud-signature-pad--disabled .ud-signature-pad__surface {
+  cursor: not-allowed;
+}
+
+.ud-signature-pad--disabled .ud-signature-pad__placeholder {
+  color: var(--ud-color-text-disabled);
+}

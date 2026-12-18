@@ -1,36 +1,56 @@
 <script setup lang="ts">
-import type { ImageViewerImage } from './types'
+import type { ImageViewerImage, ImageViewerMode } from './types'
 import { Close, Download, Left, Right, Rotate, ZoomIn, ZoomOut } from '@icon-park/vue-next'
 import { useEventListener } from '@vueuse/core'
 import { computed, nextTick, onBeforeUnmount, onMounted, shallowRef, useTemplateRef, watch } from 'vue'
+import { useLocale } from '../../config'
 import ParkIcon from '../../internal/park-icon.vue'
 import { lockScroll, unlockScroll } from '../dialog/scroll-lock'
+import { Tooltip } from '../tooltip'
 
-/*
- * Specified in imageviewer.md: an 80% black mask covers the window, the toolbar is
- * split into navigation, zoom and extra groups, zoom steps by 10% of the current
- * image, the fit button toggles between fitting the window and 1:1, the flip turns
- * counter-clockwise, and the keys are arrows, up/down zoom and Escape. The exact
- * toolbar metrics are inferred.
- */
 const {
   images,
   downloadable = true,
   rotate = true,
-  label = '图片预览',
+  mode = 'overlay',
+  width = 720,
+  height = 490,
+  label,
   total,
-  hasPrevious,
-  hasNext,
+  // `undefined` defaults keep absent booleans from being cast to false, so
+  // navigation can still fall back to the current index.
+  hasPrevious = undefined,
+  hasNext = undefined,
 } = defineProps<{
   images: (ImageViewerImage | string)[]
   downloadable?: boolean
   rotate?: boolean
+  mode?: ImageViewerMode
+  /** Dialog window width, capped to the viewport minus 64px. */
+  width?: number
+  /** Dialog window height, capped to the viewport minus 64px. */
+  height?: number
   label?: string
   /** Set to null when the collection size is unknown; the count is then hidden. */
   total?: number | null
   hasPrevious?: boolean
   hasNext?: boolean
 }>()
+
+/*
+ * Specified in imageviewer.md: an 80% black mask covers the window, the toolbar is
+ * split into navigation, zoom and extra groups, zoom steps by 10% of the current
+ * image, the fit button toggles between fitting the window and 1:1, the flip turns
+ * counter-clockwise, and the keys are arrows, up/down zoom and Escape.
+ *
+ * Native preview windows are approximated by `mode="dialog"`: a light 720 x 490
+ * window with a 540 x 400 minimum, capped to the viewport minus 64px, a standard
+ * close button at the title bar's end, the toolbar at its start, and a title bar
+ * that can be dragged while staying inside the viewport. Toolbar metrics and the
+ * 24px padding are inferred.
+ */
+const locale = useLocale()
+const resolvedLabel = computed(() => label ?? locale.value.imageViewer.label)
 
 const visible = defineModel<boolean>({ default: false })
 const current = defineModel<number>('index', { default: 0 })
@@ -50,24 +70,29 @@ const nextDisabled = computed(() => hasNext === undefined
 
 const windowTarget = shallowRef<Window | null>(null)
 const imgRef = useTemplateRef<HTMLImageElement>('image')
+const stageRef = useTemplateRef<HTMLElement>('stage')
+const panelRef = useTemplateRef<HTMLElement>('panel')
 const scale = shallowRef(1)
 const rotation = shallowRef(0)
 const fitted = shallowRef(true)
 const natural = shallowRef({ width: 0, height: 0 })
 const pan = shallowRef({ x: 0, y: 0 })
 const panning = shallowRef(false)
+const dragging = shallowRef(false)
+const dragged = shallowRef(false)
+const dialogOffset = shallowRef({ x: 0, y: 0 })
 let panOrigin = { x: 0, y: 0, pointerX: 0, pointerY: 0 }
+let dragOrigin = { x: 0, y: 0, pointerX: 0, pointerY: 0 }
 
 onMounted(() => {
   windowTarget.value = window
 })
 
 function fitScale() {
-  if (!natural.value.width || !natural.value.height)
+  const stage = stageRef.value
+  if (!natural.value.width || !natural.value.height || !stage)
     return 1
-  const width = window.innerWidth - 128
-  const height = window.innerHeight - 160
-  return Math.min(1, width / natural.value.width, height / natural.value.height)
+  return Math.min(1, stage.clientWidth / natural.value.width, stage.clientHeight / natural.value.height)
 }
 
 function applyFit() {
@@ -137,6 +162,55 @@ function movePan(event: PointerEvent) {
 
 function stopPan() {
   panning.value = false
+}
+
+function startDrag(event: PointerEvent) {
+  if (mode !== 'dialog' || event.button !== 0)
+    return
+  if ((event.target as HTMLElement).closest('button, .ud-tooltip'))
+    return
+  event.preventDefault()
+  dragging.value = true
+  dragged.value = false
+  dragOrigin = {
+    x: dialogOffset.value.x,
+    y: dialogOffset.value.y,
+    pointerX: event.clientX,
+    pointerY: event.clientY,
+  }
+}
+
+function moveDrag(event: PointerEvent) {
+  if (!dragging.value)
+    return
+  const panel = panelRef.value
+  if (!panel)
+    return
+  const dx = event.clientX - dragOrigin.pointerX
+  const dy = event.clientY - dragOrigin.pointerY
+  if (Math.abs(dx) > 3 || Math.abs(dy) > 3)
+    dragged.value = true
+  const boundX = Math.max(0, (window.innerWidth - panel.offsetWidth) / 2 - 8)
+  const boundY = Math.max(0, (window.innerHeight - panel.offsetHeight) / 2 - 8)
+  dialogOffset.value = {
+    x: Math.min(Math.max(dragOrigin.x + dx, -boundX), boundX),
+    y: Math.min(Math.max(dragOrigin.y + dy, -boundY), boundY),
+  }
+}
+
+function stopDrag() {
+  if (!dragging.value)
+    return
+  dragging.value = false
+  // Let the click that follows pointerup see the flag before clearing it.
+  setTimeout(() => {
+    dragged.value = false
+  }, 0)
+}
+
+function onMaskClick() {
+  if (!dragged.value)
+    close()
 }
 
 function turn() {
@@ -210,6 +284,9 @@ useEventListener(windowTarget, 'wheel', onWheel, { passive: false })
 useEventListener(windowTarget, 'pointermove', movePan)
 useEventListener(windowTarget, 'pointerup', stopPan)
 useEventListener(windowTarget, 'pointercancel', stopPan)
+useEventListener(windowTarget, 'pointermove', moveDrag)
+useEventListener(windowTarget, 'pointerup', stopDrag)
+useEventListener(windowTarget, 'pointercancel', stopDrag)
 
 watch(visible, (value) => {
   if (value) {
@@ -218,6 +295,9 @@ watch(visible, (value) => {
     rotation.value = 0
     fitted.value = true
     pan.value = { x: 0, y: 0 }
+    dragging.value = false
+    dragged.value = false
+    dialogOffset.value = { x: 0, y: 0 }
     nextTick(applyFit)
     return
   }
@@ -232,6 +312,16 @@ watch(current, () => {
   natural.value = { width: 0, height: 0 }
 })
 
+watch([
+  () => mode,
+  () => width,
+  () => height,
+], () => {
+  dialogOffset.value = { x: 0, y: 0 }
+  if (visible.value)
+    nextTick(applyFit)
+})
+
 onBeforeUnmount(() => {
   if (visible.value)
     unlockScroll()
@@ -241,6 +331,14 @@ const imageStyle = computed(() => ({
   transform: `translate(-50%, -50%) translate(${pan.value.x}px, ${pan.value.y}px) rotate(${rotation.value}deg) scale(${scale.value})`,
 }))
 
+const panelStyle = computed(() => (mode === 'dialog'
+  ? {
+      '--ud-imageviewer-dialog-width': `${width}px`,
+      '--ud-imageviewer-dialog-height': `${height}px`,
+      'transform': `translate(${dialogOffset.value.x}px, ${dialogOffset.value.y}px)`,
+    }
+  : undefined))
+
 const scaleText = computed(() => `${Math.round(scale.value * 100)}%`)
 </script>
 
@@ -249,114 +347,163 @@ const scaleText = computed(() => `${Math.round(scale.value * 100)}%`)
     <div
       v-if="visible"
       class="ud-imageviewer"
+      :class="`ud-imageviewer--${mode}`"
       role="dialog"
       aria-modal="true"
-      :aria-label="label"
-      @click.self="close"
+      :aria-label="resolvedLabel"
+      @click.self="onMaskClick"
     >
       <div
-        class="ud-imageviewer__stage"
-        :class="{ 'is-pannable': canPan, 'is-panning': panning }"
-        @click.self="close"
-        @pointerdown="startPan"
+        ref="panel"
+        class="ud-imageviewer__panel"
+        :style="panelStyle"
+        @click.self="mode === 'overlay' && close()"
       >
-        <img
-          v-if="currentImage"
-          ref="image"
-          class="ud-imageviewer__image"
-          :src="currentImage.src"
-          :alt="currentImage.alt ?? ''"
-          :style="imageStyle"
-          @load="onLoad"
+        <div
+          v-if="mode === 'dialog'"
+          class="ud-imageviewer__header"
+          :class="{ 'is-dragging': dragging }"
+          @pointerdown="startDrag"
         >
-        <span
-          v-else
-          class="ud-imageviewer__placeholder"
-        >暂无图片</span>
-      </div>
-      <div class="ud-imageviewer__toolbar">
-        <div class="ud-imageviewer__group">
-          <button
-            type="button"
-            class="ud-imageviewer__button"
-            aria-label="上一张"
-            :disabled="previousDisabled"
-            @click="previous"
+          <Tooltip :content="locale.common.close">
+            <button
+              type="button"
+              class="ud-imageviewer__button ud-imageviewer__header-close"
+              :aria-label="locale.common.close"
+              @click="close"
+            >
+              <ParkIcon :icon="Close" />
+            </button>
+          </Tooltip>
+        </div>
+        <div
+          ref="stage"
+          class="ud-imageviewer__stage"
+          :class="{ 'is-pannable': canPan, 'is-panning': panning }"
+          @click.self="mode === 'overlay' && close()"
+          @pointerdown="startPan"
+        >
+          <img
+            v-if="currentImage"
+            ref="image"
+            class="ud-imageviewer__image"
+            :src="currentImage.src"
+            :alt="currentImage.alt ?? ''"
+            :style="imageStyle"
+            @load="onLoad"
           >
-            <ParkIcon :icon="Left" />
-          </button>
           <span
-            v-if="knownTotal"
-            class="ud-imageviewer__count"
-          >{{ current + 1 }} / {{ count }}</span>
-          <button
-            type="button"
-            class="ud-imageviewer__button"
-            aria-label="下一张"
-            :disabled="nextDisabled"
-            @click="next"
-          >
-            <ParkIcon :icon="Right" />
-          </button>
+            v-else
+            class="ud-imageviewer__placeholder"
+          >{{ locale.imageViewer.noImage }}</span>
         </div>
-        <span class="ud-imageviewer__divider" />
-        <div class="ud-imageviewer__group">
-          <button
-            type="button"
-            class="ud-imageviewer__button"
-            aria-label="缩小"
-            @click="zoomOut"
+        <div class="ud-imageviewer__toolbar">
+          <div class="ud-imageviewer__group">
+            <Tooltip :content="locale.common.previous">
+              <button
+                type="button"
+                class="ud-imageviewer__button"
+                :aria-label="locale.common.previous"
+                :disabled="previousDisabled"
+                @click="previous"
+              >
+                <ParkIcon :icon="Left" />
+              </button>
+            </Tooltip>
+            <span
+              v-if="knownTotal"
+              class="ud-imageviewer__count"
+            >{{ current + 1 }} / {{ count }}</span>
+            <Tooltip :content="locale.common.next">
+              <button
+                type="button"
+                class="ud-imageviewer__button"
+                :aria-label="locale.common.next"
+                :disabled="nextDisabled"
+                @click="next"
+              >
+                <ParkIcon :icon="Right" />
+              </button>
+            </Tooltip>
+          </div>
+          <span class="ud-imageviewer__divider" />
+          <div class="ud-imageviewer__group">
+            <Tooltip :content="locale.imageViewer.zoomOut">
+              <button
+                type="button"
+                class="ud-imageviewer__button"
+                :aria-label="locale.imageViewer.zoomOut"
+                @click="zoomOut"
+              >
+                <ParkIcon :icon="ZoomOut" />
+              </button>
+            </Tooltip>
+            <span class="ud-imageviewer__count">{{ scaleText }}</span>
+            <Tooltip :content="locale.imageViewer.zoomIn">
+              <button
+                type="button"
+                class="ud-imageviewer__button"
+                :aria-label="locale.imageViewer.zoomIn"
+                @click="zoomIn"
+              >
+                <ParkIcon :icon="ZoomIn" />
+              </button>
+            </Tooltip>
+            <Tooltip :content="fitted ? locale.imageViewer.actualSize : locale.imageViewer.fit">
+              <button
+                type="button"
+                class="ud-imageviewer__button"
+                :aria-label="fitted ? locale.imageViewer.actualSize : locale.imageViewer.fit"
+                @click="toggleFit"
+              >
+                <span class="ud-imageviewer__fit">{{ fitted ? '1:1' : locale.imageViewer.fit }}</span>
+              </button>
+            </Tooltip>
+          </div>
+          <span class="ud-imageviewer__divider" />
+          <div class="ud-imageviewer__group">
+            <Tooltip
+              v-if="rotate"
+              :content="locale.imageViewer.rotate"
+            >
+              <button
+                type="button"
+                class="ud-imageviewer__button"
+                :aria-label="locale.imageViewer.rotate"
+                @click="turn"
+              >
+                <ParkIcon :icon="Rotate" />
+              </button>
+            </Tooltip>
+            <Tooltip
+              v-if="downloadable"
+              :content="locale.imageViewer.download"
+            >
+              <button
+                type="button"
+                class="ud-imageviewer__button"
+                :aria-label="locale.imageViewer.download"
+                @click="download"
+              >
+                <ParkIcon :icon="Download" />
+              </button>
+            </Tooltip>
+            <slot name="actions" />
+          </div>
+          <Tooltip
+            v-if="mode === 'overlay'"
+            :content="locale.common.close"
           >
-            <ParkIcon :icon="ZoomOut" />
-          </button>
-          <span class="ud-imageviewer__count">{{ scaleText }}</span>
-          <button
-            type="button"
-            class="ud-imageviewer__button"
-            aria-label="放大"
-            @click="zoomIn"
-          >
-            <ParkIcon :icon="ZoomIn" />
-          </button>
-          <button
-            type="button"
-            class="ud-imageviewer__button"
-            :aria-label="fitted ? '适配到窗口尺寸' : '展示 1:1 比例'"
-            @click="toggleFit"
-          >
-            <span class="ud-imageviewer__fit">{{ fitted ? '1:1' : '适配' }}</span>
-          </button>
+            <button
+              type="button"
+              class="ud-imageviewer__button ud-imageviewer__close"
+              :aria-label="locale.common.close"
+              @click="close"
+            >
+              <ParkIcon :icon="Close" />
+            </button>
+          </Tooltip>
         </div>
-        <span class="ud-imageviewer__divider" />
-        <div class="ud-imageviewer__group">
-          <button
-            v-if="rotate"
-            type="button"
-            class="ud-imageviewer__button"
-            aria-label="逆时针旋转"
-            @click="turn"
-          >
-            <ParkIcon :icon="Rotate" />
-          </button>
-          <button
-            v-if="downloadable"
-            type="button"
-            class="ud-imageviewer__button"
-            aria-label="下载"
-            @click="download"
-          >
-            <ParkIcon :icon="Download" />
-          </button>
-          <slot name="actions" />
-        </div>
-        <button
-          type="button"
-          class="ud-imageviewer__button ud-imageviewer__close"
-          aria-label="关闭"
-          @click="close"
-        >
-          <ParkIcon :icon="Close" />
-        </button>
       </div>
     </div>
   </Teleport>

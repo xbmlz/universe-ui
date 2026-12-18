@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import type { InputSize } from './types'
 import { computed, provide, useId } from 'vue'
+import { useComponentSize } from '../../config'
 import { INPUT_GROUP } from './context'
 
 const {
-  size = 'md',
+  size,
   disabled = false,
   readonly = false,
   error = false,
@@ -22,6 +23,10 @@ const {
 }>()
 
 const labelId = useId()
+const resolvedSize = useComponentSize('InputGroup', {
+  local: () => size,
+  fallback: 'md',
+})
 
 provide(INPUT_GROUP, {
   size: computed(() => size),
@@ -35,7 +40,7 @@ provide(INPUT_GROUP, {
   <div
     class="ud-input-group"
     :class="[
-      `ud-input-group--${size}`,
+      `ud-input-group--${resolvedSize}`,
       {
         'ud-input-group--error': error,
         'ud-input-group--disabled': disabled,

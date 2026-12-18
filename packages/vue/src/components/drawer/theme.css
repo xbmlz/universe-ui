@@ -40,7 +40,7 @@
 
 .ud-drawer {
   --ud-drawer-width: 350px;
-  --ud-drawer-padding: 24px;
+  --ud-drawer-padding: var(--ud-space-7);
 
   display: flex;
   flex-direction: column;
@@ -48,7 +48,7 @@
   width: var(--ud-drawer-width);
   max-width: 100%;
   height: 100%;
-  background: var(--ud-color-bg-white);
+  background: var(--ud-color-bg-surface);
   color: var(--ud-color-text);
   font-family: var(--ud-font-family);
   font-size: var(--ud-font-size-body);
@@ -72,7 +72,7 @@
 
 .ud-drawer-enter-active .ud-drawer--overlay,
 .ud-drawer-leave-active .ud-drawer--overlay {
-  transition: transform 0.25s ease-out;
+  transition: transform var(--ud-motion-duration-slower) var(--ud-motion-ease-out);
 }
 
 .ud-drawer-enter-from .ud-drawer--overlay,
@@ -82,7 +82,7 @@
 
 .ud-drawer-enter-active .ud-drawer-mask,
 .ud-drawer-leave-active .ud-drawer-mask {
-  transition: opacity 0.25s ease-out;
+  transition: opacity var(--ud-motion-duration-slower) var(--ud-motion-ease-out);
 }
 
 .ud-drawer-enter-from .ud-drawer-mask,
@@ -92,7 +92,7 @@
 
 /* Specified: push drawers usually have no shadow. The divider is inferred. */
 .ud-drawer--push {
-  border-left: 1px solid var(--ud-color-border-card);
+  border-left: var(--ud-border-width) solid var(--ud-color-border-card);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -113,7 +113,7 @@
   flex: none;
   box-sizing: border-box;
   padding: 16px var(--ud-drawer-padding);
-  border-bottom: 1px solid var(--ud-color-border-card);
+  border-bottom: var(--ud-border-width) solid var(--ud-color-border-card);
 }
 
 /* Specified in drawer.md: a title-only header is 56 on web and 68 in the PC client. */
@@ -122,7 +122,7 @@
 }
 
 .ud-drawer--header-pc {
-  --ud-drawer-padding: 20px;
+  --ud-drawer-padding: var(--ud-space-6);
 }
 
 .ud-drawer--header-pc .ud-drawer__header {

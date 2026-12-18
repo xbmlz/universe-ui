@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { SpinColor, SpinDirection, SpinSize } from './types'
 import { computed, onBeforeUnmount, shallowRef, watch } from 'vue'
+import { useComponentSize, useLocale } from '../../config'
 
 const {
   spinning = true,
@@ -9,7 +10,7 @@ const {
   tip,
   direction = 'vertical',
   delay = 0,
-  label = '加载中',
+  label,
 } = defineProps<{
   spinning?: boolean
   size?: SpinSize | number
@@ -20,6 +21,8 @@ const {
   label?: string
 }>()
 
+const locale = useLocale()
+const resolvedLabel = computed(() => label ?? locale.value.spin.label)
 const shown = shallowRef(spinning && delay <= 0)
 let timer: ReturnType<typeof setTimeout> | undefined
 
@@ -38,7 +41,14 @@ watch(() => [spinning, delay] as const, ([active, wait]) => {
 
 onBeforeUnmount(() => clearTimeout(timer))
 
-const resolvedSize = computed(() => size ?? 'md')
+// Spin registers as a ComponentName, so ConfigProvider sizes must reach it.
+const componentSize = useComponentSize('Spin', {
+  local: () => size,
+  fallback: 'md',
+})
+const resolvedSize = computed(() => (typeof size === 'number'
+  ? size
+  : componentSize.value))
 const indicatorClasses = computed(() => [
   'ud-spin',
   `ud-spin--${color}`,
@@ -66,7 +76,7 @@ const indicatorStyle = computed(() => (typeof resolvedSize.value === 'number'
         :class="indicatorClasses"
         :style="indicatorStyle"
         role="status"
-        :aria-label="tip ? undefined : label"
+        :aria-label="tip ? undefined : resolvedLabel"
       >
         <svg
           class="ud-spin__ring"
@@ -92,7 +102,7 @@ const indicatorStyle = computed(() => (typeof resolvedSize.value === 'number'
     :class="indicatorClasses"
     :style="indicatorStyle"
     role="status"
-    :aria-label="tip ? undefined : label"
+    :aria-label="tip ? undefined : resolvedLabel"
   >
     <svg
       class="ud-spin__ring"

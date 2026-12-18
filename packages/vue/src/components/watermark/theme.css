@@ -1,0 +1,27 @@
+.ud-watermark {
+  --ud-watermark-color: var(--ud-color-text-a10);
+  --ud-watermark-z-index: 9;
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.ud-watermark__content {
+  position: relative;
+  z-index: 0;
+}
+
+.ud-watermark__layer {
+  position: absolute;
+  inset: 0;
+  z-index: var(--ud-watermark-z-index);
+  display: block;
+  width: 100%;
+  height: 100%;
+  color: var(--ud-watermark-color);
+  font-family: var(--ud-font-family);
+  font-weight: var(--ud-font-weight-regular);
+  pointer-events: none;
+  user-select: none;
+}

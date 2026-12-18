@@ -4,12 +4,13 @@ import type { AvatarColor, AvatarKind } from '../avatar/types'
 import type { TagColor, TagMarker, TagSize, TagStatus, TagVariant } from './types'
 import { Close } from '@icon-park/vue-next'
 import { computed, useSlots } from 'vue'
+import { useComponentSize, useLocale } from '../../config'
 import ParkIcon from '../../internal/park-icon.vue'
 import Avatar from '../avatar/Avatar.vue'
 
 const {
   variant = 'property',
-  size = 'md',
+  size,
   color = 'neutral',
   solid = false,
   closable = false,
@@ -45,6 +46,14 @@ const {
 }>()
 
 const emit = defineEmits<{ close: [event: MouseEvent] }>()
+
+const locale = useLocale()
+const resolvedSize = useComponentSize('Tag', {
+  local: () => size,
+  allowGlobal: false,
+  fallback: 'md',
+})
+
 const slots = useSlots()
 
 const STATUS_COLORS: Record<TagStatus, TagColor> = {
@@ -68,7 +77,7 @@ const hasIcon = computed(() => !!icon || !!slots.icon)
 const hasLabel = computed(() => !!label || !!slots.default)
 const iconOnly = computed(() => hasIcon.value && !hasLabel.value)
 const markerVisible = computed(() => variant === 'status' && marker !== 'none')
-const avatarSize = computed(() => AVATAR_SIZES[size])
+const avatarSize = computed(() => AVATAR_SIZES[resolvedSize.value as TagSize])
 const ariaLabel = computed(() => {
   if (!iconOnly.value)
     return undefined
@@ -79,7 +88,7 @@ const classes = computed(() => [
   'ud-tag',
   `ud-tag--${variant}`,
   `ud-tag--${resolvedColor.value}`,
-  `ud-tag--${size}`,
+  `ud-tag--${resolvedSize.value}`,
   {
     'ud-tag--solid': solid && (variant === 'property' || variant === 'status'),
     'ud-tag--disabled': disabled,
@@ -141,7 +150,7 @@ function onClose(event: MouseEvent) {
       v-if="closable"
       type="button"
       class="ud-tag__close"
-      aria-label="移除"
+      :aria-label="locale.tag.remove"
       :disabled="disabled"
       @click="onClose"
     >

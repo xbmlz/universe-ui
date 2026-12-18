@@ -19,7 +19,7 @@ const active = ref('1')
   width: 100%;
   padding: 28px 32px 36px;
   border-radius: var(--ud-radius-m);
-  background: var(--ud-color-bg-white);
+  background: var(--ud-color-bg-surface);
   box-shadow: var(--ud-shadow-down-s1);
 }
 </style>

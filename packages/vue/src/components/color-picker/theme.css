@@ -7,10 +7,10 @@
  * from the input scale.
  */
 .ud-color-picker {
-  --ud-color-picker-height: 32px;
+  --ud-color-picker-height: var(--ud-control-height-md);
   --ud-color-picker-gap: 8px;
   --ud-color-picker-chip: 16px;
-  --ud-color-picker-panel-padding: 12px;
+  --ud-color-picker-panel-padding: var(--ud-space-4);
   --ud-color-picker-swatch: 20px;
   --ud-color-picker-swatch-gap: 8px;
   --ud-color-picker-radius: var(--ud-radius-s);
@@ -22,6 +22,9 @@
   --ud-color-picker-hue-size: 26px;
   --ud-color-picker-field-height: 26px;
   --ud-color-picker-hover-ring: var(--ud-color-focus-ring);
+  /* The label row reuses .ud-input__label. */
+  --ud-input-label-gap: 8px;
+  --ud-input-required-color: var(--ud-color-danger);
 
   display: flex;
   flex-direction: column;
@@ -33,12 +36,12 @@
 }
 
 .ud-color-picker--sm {
-  --ud-color-picker-height: 28px;
+  --ud-color-picker-height: var(--ud-control-height-sm);
   --ud-color-picker-chip: 12px;
 }
 
 .ud-color-picker--lg {
-  --ud-color-picker-height: 40px;
+  --ud-color-picker-height: var(--ud-control-height-lg);
   --ud-color-picker-chip: 20px;
 }
 
@@ -49,9 +52,9 @@
   gap: 8px;
   height: var(--ud-color-picker-height);
   padding: 0 12px;
-  border: 1px solid var(--ud-color-picker-border);
+  border: var(--ud-border-width) solid var(--ud-color-picker-border);
   border-radius: var(--ud-color-picker-radius);
-  background: var(--ud-color-bg-white);
+  background: var(--ud-color-bg-surface);
   color: inherit;
   font: inherit;
   cursor: pointer;
@@ -75,7 +78,7 @@
 
 .ud-color-picker__chip.is-empty {
   box-sizing: border-box;
-  border: 1px solid var(--ud-color-border);
+  border: var(--ud-border-width) solid var(--ud-color-border);
   background:
     linear-gradient(
       to bottom right,
@@ -84,7 +87,7 @@
       var(--ud-color-border) calc(50% + 0.5px),
       transparent calc(50% + 0.5px)
     ),
-    var(--ud-color-bg-white);
+    var(--ud-color-bg-surface);
 }
 
 .ud-color-picker__text {
@@ -108,7 +111,8 @@
 
 .ud-color-picker__panel {
   /* The panel is teleported to the body, so it must restate the variables and type it uses. */
-  --ud-color-picker-panel-padding: 12px;
+  --ud-color-picker-panel-shadow: var(--ud-shadow-down-s5);
+  --ud-color-picker-panel-padding: var(--ud-space-4);
   --ud-color-picker-swatch: 20px;
   --ud-color-picker-swatch-gap: 8px;
   --ud-color-picker-custom-width: 236px;
@@ -126,8 +130,8 @@
   gap: 0;
   padding: var(--ud-color-picker-panel-padding);
   border-radius: var(--ud-radius-m);
-  background: var(--ud-color-bg-white);
-  box-shadow: var(--ud-shadow-down-s2);
+  background: var(--ud-color-bg-surface);
+  box-shadow: var(--ud-color-picker-panel-shadow);
   color: var(--ud-color-text);
   font-family: var(--ud-font-family);
   font-size: var(--ud-font-size-body);
@@ -171,7 +175,7 @@
 }
 
 .ud-color-picker__swatch.is-none {
-  border: 1px solid var(--ud-color-border);
+  border: var(--ud-border-width) solid var(--ud-color-border);
   background:
     linear-gradient(
       to bottom right,
@@ -180,7 +184,7 @@
       var(--ud-color-border) calc(50% + 0.5px),
       transparent calc(50% + 0.5px)
     ),
-    var(--ud-color-bg-white);
+    var(--ud-color-bg-surface);
 }
 
 .ud-color-picker__swatch:hover,
@@ -237,7 +241,7 @@
   gap: 8px;
   margin-top: 18px;
   padding-top: 12px;
-  border-top: 1px solid var(--ud-color-border-card);
+  border-top: var(--ud-border-width) solid var(--ud-color-border-card);
 }
 
 .ud-color-picker__recent-label {
@@ -255,7 +259,7 @@
 .ud-color-picker__footer {
   margin-top: 18px;
   padding-top: 12px;
-  border-top: 1px solid var(--ud-color-border-card);
+  border-top: var(--ud-border-width) solid var(--ud-color-border-card);
 }
 
 .ud-color-picker__panel.is-full .ud-color-picker__recent {
@@ -264,7 +268,7 @@
   gap: 8px;
   margin-top: 18px;
   padding-top: 12px;
-  border-top: 1px solid var(--ud-color-border-card);
+  border-top: var(--ud-border-width) solid var(--ud-color-border-card);
 }
 
 .ud-color-picker__recent-label {
@@ -442,9 +446,9 @@
   width: 100%;
   height: var(--ud-color-picker-field-height);
   padding: 0 4px;
-  border: 1px solid var(--ud-color-border);
+  border: var(--ud-border-width) solid var(--ud-color-border);
   border-radius: var(--ud-radius-s);
-  background: var(--ud-color-bg-white);
+  background: var(--ud-color-bg-surface);
   color: var(--ud-color-text);
   font-family: inherit;
   font-size: var(--ud-font-size-body-sm);

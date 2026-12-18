@@ -2,7 +2,8 @@
 import type { ColorPickerSize } from './types'
 import { Check, Down, Right } from '@icon-park/vue-next'
 import { useEventListener } from '@vueuse/core'
-import { computed, nextTick, onMounted, shallowRef, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, onMounted, shallowRef, useId, useTemplateRef, watch } from 'vue'
+import { useComponentSize, useLocale } from '../../config'
 import ParkIcon from '../../internal/park-icon.vue'
 import { placePanel } from '../../internal/placement'
 import { nextLayerZ } from '../dialog/scroll-lock'
@@ -21,9 +22,12 @@ const {
   allowCustom = true,
   allowNoColor = false,
   disabled = false,
-  size = 'md',
-  placeholder = '选择颜色',
+  size,
+  placeholder,
   label,
+  required = false,
+  error = false,
+  message,
   remember = true,
   storageKey,
 } = defineProps<{
@@ -35,14 +39,35 @@ const {
   size?: ColorPickerSize
   placeholder?: string
   label?: string
+  required?: boolean
+  error?: boolean
+  message?: string
   /** Keep the most recently chosen colours available below the palette. */
   remember?: boolean
   /** Persist remembered colours in localStorage under this key. */
   storageKey?: string
 }>()
 
+const emit = defineEmits<{
+  /** A user interaction picked or typed a new colour (not a programmatic model write). */
+  change: [value: string]
+  /** The colour was emptied through the clear entry. */
+  clear: []
+  /** The panel opened or closed. */
+  visibleChange: [open: boolean]
+}>()
+
 const model = defineModel<string>({ default: '' })
 
+const locale = useLocale()
+const fieldId = useId()
+const messageId = computed(() => `${fieldId}-message`)
+const resolvedPlaceholder = computed(() => placeholder ?? locale.value.colorPicker.placeholder)
+
+const resolvedSize = useComponentSize('ColorPicker', {
+  local: () => size,
+  fallback: 'md',
+})
 const open = shallowRef(false)
 const custom = shallowRef(false)
 const hue = shallowRef(0)
@@ -137,14 +162,16 @@ function show() {
   layer = nextLayerZ()
   custom.value = palette.value.length === 0
   open.value = true
+  emit('visibleChange', true)
   nextTick(place)
 }
 
 function close() {
-  if (custom.value && remember.value && current.value)
+  if (custom.value && remember && current.value)
     rememberColor(current.value)
   open.value = false
   dragging.value = false
+  emit('visibleChange', false)
 }
 
 function toggle() {
@@ -168,7 +195,7 @@ useEventListener(windowTarget, 'scroll', place, { capture: true, passive: true }
 useEventListener(windowTarget, 'resize', place)
 
 function rememberColor(color: string) {
-  if (!remember.value)
+  if (!remember)
     return
   recent.value = [
     color,
@@ -190,11 +217,14 @@ function pick(swatch: string) {
     return
   rememberColor(parsed)
   model.value = parsed
+  emit('change', parsed)
   close()
 }
 
 function clear() {
   model.value = ''
+  emit('change', '')
+  emit('clear')
   close()
 }
 
@@ -306,18 +336,35 @@ function onChannel(channel: 'r' | 'g' | 'b', event: Event) {
 <template>
   <div
     class="ud-color-picker"
-    :class="[`ud-color-picker--${size}`, { 'ud-color-picker--disabled': disabled }]"
+    :class="[
+      `ud-color-picker--${resolvedSize}`,
+      {
+        'ud-color-picker--disabled': disabled,
+        'ud-color-picker--error': error,
+      },
+    ]"
   >
     <label
       v-if="label"
       class="ud-input__label"
-    >{{ label }}</label>
+      :for="fieldId"
+    >
+      <span
+        v-if="required"
+        class="ud-input__required"
+        aria-hidden="true"
+      >*</span>{{ label }}
+    </label>
     <button
+      :id="fieldId"
       ref="trigger"
       type="button"
       class="ud-color-picker__trigger"
       :disabled="disabled"
       :aria-expanded="open"
+      :aria-required="required || undefined"
+      :aria-invalid="error || undefined"
+      :aria-describedby="message ? messageId : undefined"
       @click="toggle"
     >
       <span
@@ -328,7 +375,7 @@ function onChannel(channel: 'r' | 'g' | 'b', event: Event) {
       <span
         class="ud-color-picker__text"
         :class="{ 'is-placeholder': !current }"
-      >{{ current || placeholder }}</span>
+      >{{ current || resolvedPlaceholder }}</span>
       <ParkIcon
         class="ud-color-picker__arrow"
         :icon="Down"
@@ -366,7 +413,7 @@ function onChannel(channel: 'r' | 'g' | 'b', event: Event) {
               type="range"
               min="0"
               max="360"
-              aria-label="色相"
+              :aria-label="locale.colorPicker.hue"
               :value="Math.round(hue)"
               @input="onHue"
             >
@@ -377,7 +424,7 @@ function onChannel(channel: 'r' | 'g' | 'b', event: Event) {
               <input
                 class="ud-color-picker__value"
                 :value="hexDraft || preview.toUpperCase()"
-                aria-label="HEX 色值"
+                :aria-label="locale.colorPicker.hex"
                 @focus="selectText"
                 @input="onHexInput"
                 @change="onHexCommit"
@@ -409,7 +456,7 @@ function onChannel(channel: 'r' | 'g' | 'b', event: Event) {
               v-if="allowNoColor"
               type="button"
               class="ud-color-picker__swatch is-none"
-              aria-label="取消颜色"
+              :aria-label="locale.colorPicker.clear"
               @click="clear"
             />
             <button
@@ -438,7 +485,7 @@ function onChannel(channel: 'r' | 'g' | 'b', event: Event) {
             v-if="recent.length"
             class="ud-color-picker__recent"
           >
-            <span class="ud-color-picker__recent-label">最近使用</span>
+            <span class="ud-color-picker__recent-label">{{ locale.colorPicker.recent }}</span>
             <div class="ud-color-picker__recent-list">
               <button
                 v-for="swatch in recent"
@@ -447,7 +494,7 @@ function onChannel(channel: 'r' | 'g' | 'b', event: Event) {
                 class="ud-color-picker__swatch"
                 :class="{ 'is-light': isLight(swatch), 'is-selected': isSelected(swatch) }"
                 :style="{ background: swatch }"
-                :aria-label="`最近使用 ${swatch}`"
+                :aria-label="locale.colorPicker.recentlyUsed(swatch)"
                 @click="pick(swatch)"
               >
                 <ParkIcon
@@ -469,7 +516,7 @@ function onChannel(channel: 'r' | 'g' | 'b', event: Event) {
               @click="openCustom"
             >
               <span class="ud-color-picker__rainbow" />
-              <span class="ud-color-picker__more-text">自定义颜色</span>
+              <span class="ud-color-picker__more-text">{{ locale.colorPicker.customColor }}</span>
               <ParkIcon
                 class="ud-color-picker__more-arrow"
                 :icon="Right"
@@ -479,5 +526,12 @@ function onChannel(channel: 'r' | 'g' | 'b', event: Event) {
         </template>
       </div>
     </Teleport>
+    <p
+      v-if="message"
+      :id="messageId"
+      class="ud-input__message"
+    >
+      {{ message }}
+    </p>
   </div>
 </template>

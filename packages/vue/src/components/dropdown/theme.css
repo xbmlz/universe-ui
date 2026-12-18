@@ -18,9 +18,9 @@
   max-height: 480px;
   padding: 8px 0;
   overflow: hidden;
-  border: 1px solid var(--ud-color-border-card);
+  border: var(--ud-border-width) solid var(--ud-color-border-card);
   border-radius: var(--ud-radius-s);
-  background: var(--ud-color-bg-white);
+  background: var(--ud-color-bg-surface);
   color: var(--ud-color-text);
   font-family: var(--ud-font-family);
   font-size: var(--ud-font-size-body);
@@ -45,7 +45,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--ud-color-bg-white);
+  background: var(--ud-color-bg-surface);
 }
 
 .ud-dropdown__item {
@@ -124,7 +124,7 @@
 /* Timing is unspecified (inferred, same as the other menus). */
 .ud-dropdown-enter-active,
 .ud-dropdown-leave-active {
-  transition: opacity 0.15s ease-out;
+  transition: opacity var(--ud-motion-duration-fast) var(--ud-motion-ease-out);
 }
 
 .ud-dropdown-enter-from,

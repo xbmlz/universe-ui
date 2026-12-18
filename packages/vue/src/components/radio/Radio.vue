@@ -47,9 +47,13 @@ function onChange(event: Event) {
     input.checked = checked.value
     return
   }
-  if (group)
+  if (group) {
     group.model.value = value
-  else model.value = value
+    group.notifyChange(value)
+  }
+  else {
+    model.value = value
+  }
   input.checked = true
 }
 </script>

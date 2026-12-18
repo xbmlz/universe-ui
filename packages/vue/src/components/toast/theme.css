@@ -13,7 +13,7 @@
   box-sizing: border-box;
   max-width: 600px;
   padding: 15px 19px;
-  border: 1px solid var(--ud-toast-border);
+  border: var(--ud-border-width) solid var(--ud-toast-border);
   border-radius: var(--ud-radius-s);
   background: var(--ud-toast-bg);
   /* The shadow level is unspecified; s4 matches the measured falloff (inferred). */
@@ -137,7 +137,8 @@
 /* Specified: 32px from the top on web, centred, newest at the bottom. The stack gap and side margin are inferred. */
 .ud-toast-host {
   position: fixed;
-  z-index: 1100;
+  /* toast.md:167 — Toast sits above everything in the app, including dialogs. */
+  z-index: 2000;
   left: 16px;
   right: 16px;
   display: flex;
@@ -161,8 +162,8 @@
 .ud-toast-enter-active,
 .ud-toast-leave-active {
   transition:
-    transform 0.2s ease-out,
-    opacity 0.2s ease-out;
+    transform var(--ud-motion-duration-base) var(--ud-motion-ease-out),
+    opacity var(--ud-motion-duration-base) var(--ud-motion-ease-out);
 }
 
 .ud-toast-enter-from,

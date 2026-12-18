@@ -22,4 +22,5 @@ Universe UI 是飞书 Universe Design 的 Vue 组件库。组件的尺寸、间�
 ## 下一步
 
 - [安装与接入](/guide/installation)
+- [全局配置与国际化](/guide/config)
 - [浏览组件](/components/)

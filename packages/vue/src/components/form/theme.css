@@ -1,0 +1,201 @@
+/*
+ * Specified in form.md: vertical labels sit above the field, horizontal labels
+ * are right aligned with a 16px gap, field groups use 20px/28px spacing, and
+ * labels clamp to two lines. Error text replaces the help line.
+ */
+.ud-form {
+  --ud-form-gap: 28px;
+  --ud-form-label-width: 120px;
+  --ud-form-label-gap: 16px;
+  --ud-form-message-gap: 2px;
+  --ud-form-label-color: var(--ud-color-text);
+  --ud-form-message-color: var(--ud-color-text-secondary);
+  --ud-form-error-color: var(--ud-color-danger);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--ud-form-gap);
+  width: 100%;
+  color: var(--ud-color-text);
+  font-family: var(--ud-font-family);
+  font-size: var(--ud-font-size-body);
+  line-height: var(--ud-line-body);
+}
+
+.ud-form--compact {
+  --ud-form-gap: 20px;
+}
+
+.ud-form__fields {
+  display: grid;
+  grid-template-columns: repeat(var(--ud-form-columns, 1), minmax(0, 1fr));
+  gap: var(--ud-form-gap);
+  align-items: start;
+}
+
+.ud-form__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Specified in form.md: added field groups carry a delete icon and stack vertically. */
+.ud-form-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.ud-form-list__row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.ud-form-list__fields {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 12px;
+  min-width: 0;
+}
+
+.ud-form-list__remove {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin-top: 2px;
+  border: 0;
+  border-radius: var(--ud-radius-xs);
+  background: transparent;
+  color: var(--ud-color-text-secondary);
+  cursor: pointer;
+}
+
+.ud-form-list__remove:hover {
+  background: var(--ud-color-bg-1);
+  color: var(--ud-color-text);
+}
+
+.ud-form-list__remove:disabled {
+  color: var(--ud-color-text-disabled);
+  cursor: not-allowed;
+}
+
+.ud-form-list__add {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 4px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: var(--ud-radius-xs);
+  background: transparent;
+  color: var(--ud-color-brand-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.ud-form-list__add:hover {
+  background: var(--ud-color-brand-subtle);
+}
+
+.ud-form-list__add:disabled {
+  color: var(--ud-color-text-disabled);
+  cursor: not-allowed;
+}
+
+.ud-form-item {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.ud-form--horizontal .ud-form-item {
+  display: grid;
+  grid-template-columns: var(--ud-form-label-width, 120px) minmax(0, 1fr);
+  column-gap: var(--ud-form-label-gap);
+  row-gap: var(--ud-form-message-gap);
+  align-items: start;
+}
+
+.ud-form--horizontal .ud-form-item--no-label {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.ud-form-item__label {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  min-height: var(--ud-line-body);
+  margin-bottom: 6px;
+  color: var(--ud-form-label-color);
+  font-size: var(--ud-font-size-body);
+  line-height: var(--ud-line-body);
+}
+
+.ud-form--horizontal .ud-form-item__label {
+  justify-content: flex-end;
+  margin-bottom: 0;
+  padding-top: 5px;
+  text-align: right;
+}
+
+.ud-form-item__label-text {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  max-height: calc(2 * var(--ud-line-body));
+}
+
+.ud-form-item__required {
+  flex: none;
+  color: var(--ud-form-error-color);
+}
+
+.ud-form-item__info {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  color: var(--ud-color-icon-secondary);
+  font-size: 16px;
+  line-height: 0;
+  cursor: help;
+}
+
+.ud-form-item__control {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Higher specificity keeps host docs paragraph margins from stretching the error gap. */
+.ud-form-item > .ud-form-item__message {
+  margin: var(--ud-form-message-gap) 0 0;
+  color: var(--ud-form-message-color);
+  font-size: var(--ud-font-size-caption);
+  line-height: var(--ud-line-caption);
+}
+
+.ud-form-item > .ud-form-item__message.is-error {
+  color: var(--ud-form-error-color);
+}
+
+/* A reserved row keeps the caption line height when it has no text. */
+.ud-form-item > .ud-form-item__message.is-placeholder {
+  min-height: var(--ud-line-caption);
+}
+
+.ud-form--horizontal .ud-form-item > .ud-form-item__message {
+  grid-column: 2;
+  margin-top: 0;
+}
+
+.ud-form--horizontal .ud-form-item--no-label > .ud-form-item__message {
+  grid-column: 1;
+}

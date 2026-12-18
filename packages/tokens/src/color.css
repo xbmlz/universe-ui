@@ -253,11 +253,11 @@
   --ud-color-brand-pressed: var(--ud-blue-3);
   --ud-color-brand-loading: var(--ud-blue-8);
   --ud-color-focus-ring: #aec5fb;
-  --ud-color-brand-subtle: #20305a;
-  --ud-color-brand-subtle-active: #29417a;
-  --ud-color-brand-subtle-weak: #223459;
-  --ud-color-brand-subtle-strong: #2a447f;
-  --ud-color-brand-disabled: #3a4a70;
+  --ud-color-brand-subtle: rgb(20 86 240 / 20%);
+  --ud-color-brand-subtle-active: rgb(20 86 240 / 35%);
+  --ud-color-brand-subtle-weak: rgb(20 86 240 / 12%);
+  --ud-color-brand-subtle-strong: rgb(20 86 240 / 28%);
+  --ud-color-brand-disabled: rgb(20 86 240 / 16%);
   --ud-color-brand-text: var(--ud-blue-7);
   --ud-color-brand-text-hover: var(--ud-blue-8);
   --ud-color-brand-text-pressed: var(--ud-blue-7);
@@ -276,32 +276,32 @@
   --ud-color-icon-disabled: #60656d;
 
   /* Backgrounds */
-  --ud-color-bg-1: #222429;
-  --ud-color-bg-2: #202226;
-  --ud-color-bg-3: #1b1d20;
-  --ud-color-bg-page: #151619;
-  --ud-color-bg-surface: #24262b;
-  --ud-color-bg-elevated: #2b2e33;
+  --ud-color-bg-1: #303033;
+  --ud-color-bg-2: #1b1b1d;
+  --ud-color-bg-3: #2a2a2b;
+  --ud-color-bg-page: #17171a;
+  --ud-color-bg-surface: #232324;
+  --ud-color-bg-elevated: #313132;
   --ud-color-bg-white: var(--ud-color-bg-surface);
   --ud-color-white: #ffffff;
-  --ud-color-bg-inverse: #f5f6f7;
-  --ud-color-text-on-inverse: #1f2329;
+  --ud-color-bg-inverse: #373739;
+  --ud-color-text-on-inverse: #f0f2f5;
 
   /* Borders and fills */
-  --ud-color-border: #494d55;
-  --ud-color-border-card: #383b41;
-  --ud-color-border-strong: #5f646d;
+  --ud-color-border: #424242;
+  --ud-color-border-card: #3a3a3c;
+  --ud-color-border-strong: #5f5f60;
   /* Dark has no figure to sample; this stays above the surface so an idle rate
    * star is still visible instead of following the light ramp literally. */
-  --ud-color-border-muted: #44484f;
-  --ud-color-fill-disabled: #2b2e33;
-  --ud-color-fill-hover: #35383e;
-  --ud-color-fill-secondary: #303338;
-  --ud-color-fill-secondary-hover: #3a3d43;
-  --ud-color-fill-secondary-pressed: #454950;
-  --ud-color-fill-tertiary: #34373c;
+  --ud-color-border-muted: #2e2e30;
+  --ud-color-fill-disabled: rgb(255 255 255 / 4%);
+  --ud-color-fill-hover: rgb(255 255 255 / 8%);
+  --ud-color-fill-secondary: rgb(255 255 255 / 8%);
+  --ud-color-fill-secondary-hover: rgb(255 255 255 / 12%);
+  --ud-color-fill-secondary-pressed: rgb(255 255 255 / 16%);
+  --ud-color-fill-tertiary: rgb(255 255 255 / 6%);
   --ud-color-divider: rgb(255 255 255 / 12%);
-  --ud-color-mask: rgb(0 0 0 / 65%);
+  --ud-color-mask: rgb(23 23 26 / 60%);
   --ud-color-media-overlay: rgb(15 17 21 / 82%);
   --ud-color-media-overlay-weak: rgb(15 17 21 / 58%);
 
@@ -323,6 +323,12 @@
   --ud-color-text-a80: rgb(255 255 255 / 80%);
   --ud-color-text-a89: rgb(255 255 255 / 89%);
 
+  /*
+   * Neutral surfaces, borders, fills and the mask follow the Arco Design dark
+   * palette (same ByteDance family) because the public design docs only specify
+   * light mode. Brand hues stay on the Feishu blue ramp; brand washes use the
+   * Arco-style alpha-over-primary approach instead of solid navy values.
+   */
   /* Tag palette: muted dark tints with light ink at the same semantic steps. */
   --ud-tag-neutral-bg: #303338;
   --ud-tag-neutral-ink: #c7cbd2;

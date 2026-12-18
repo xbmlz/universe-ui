@@ -3,6 +3,8 @@ import type { Component } from 'vue'
 import type { DropdownPlacement } from '../dropdown/types'
 import type { ButtonSize, ButtonType } from './types'
 import { Down } from '@icon-park/vue-next'
+import { computed } from 'vue'
+import { useLocale } from '../../config'
 import ParkIcon from '../../internal/park-icon.vue'
 import Dropdown from '../dropdown/Dropdown.vue'
 import Button from './Button.vue'
@@ -17,7 +19,7 @@ const {
   placement = 'bottom-start',
   menuWidth,
   block = false,
-  ariaLabel = '更多操作',
+  ariaLabel,
 } = defineProps<{
   text?: string
   type?: ButtonType
@@ -36,6 +38,8 @@ const emit = defineEmits<{
 }>()
 
 const open = defineModel<boolean>('open', { default: false })
+const locale = useLocale()
+const resolvedAriaLabel = computed(() => ariaLabel ?? locale.value.common.moreActions)
 </script>
 
 <template>
@@ -57,7 +61,7 @@ const open = defineModel<boolean>('open', { default: false })
         :disabled="disabled"
         :loading="loading"
         :block="block"
-        :aria-label="ariaLabel"
+        :aria-label="resolvedAriaLabel"
         aria-haspopup="menu"
         :aria-expanded="open"
       >

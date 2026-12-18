@@ -133,7 +133,7 @@
 
 /* Specified: group avatars are outlined, stroke 6.5 at 208. Measured: white fill, tone stroke and text. */
 .ud-avatar--group {
-  --ud-avatar-fill: var(--ud-color-bg-white);
+  --ud-avatar-fill: var(--ud-color-bg-surface);
   --ud-avatar-color: var(--ud-avatar-tone);
   --ud-avatar-inner: inset 0 0 0 calc(var(--ud-avatar-size) * 6.5 / 208) var(--ud-avatar-tone);
 }
@@ -147,7 +147,7 @@
   /* Measured overlap: 8 / 5 / 4 at 32 / 24 / 20. Other sizes use a quarter of the size (inferred). */
   --ud-avatar-group-overlap: calc(var(--ud-avatar-size) / 4);
   /* Specified: a 2px outer stroke in the background colour. */
-  --ud-avatar-group-stroke: var(--ud-color-bg-white);
+  --ud-avatar-group-stroke: var(--ud-color-bg-surface);
 
   display: inline-flex;
   align-items: center;

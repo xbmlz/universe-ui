@@ -297,6 +297,12 @@ describe('contrast', () => {
 })
 
 describe('component CSS', () => {
+  /*
+   * Only two files may spell colours out: the colour picker paints the hue wheel,
+   * the channel tracks and the alpha fades, which are the spectrum itself rather
+   * than a palette role, and the image viewer's 80% mask is a fixed overlay.
+   * Everything else reads a token.
+   */
   const allowlist = [
     /[/\\]color-picker[/\\]theme\.css$/,
     /[/\\]imageviewer[/\\]theme\.css$/,
@@ -315,6 +321,265 @@ describe('component CSS', () => {
       const matches = source.match(/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/gi)
       if (matches)
         violations.push(`${file}: ${matches.join(', ')}`)
+    }
+    expect(violations).toEqual([])
+  })
+})
+
+describe('tag palette', () => {
+  const colors = [
+    'neutral',
+    'blue',
+    'turquoise',
+    'green',
+    'lime',
+    'yellow',
+    'orange',
+    'red',
+    'carmine',
+    'indigo',
+    'purple',
+    'cyan',
+  ]
+
+  it('keeps tag option text at 4.5 contrast in both themes', () => {
+    const failures: string[] = []
+    const themes = [
+      { name: 'light', vars: root },
+      {
+        name: 'dark',
+        vars: new Map([
+          ...root,
+          ...dark,
+        ]),
+      },
+    ]
+    for (const { name, vars } of themes) {
+      for (const color of colors) {
+        const bg = resolveVar(`--ud-tag-${color}-bg`, vars)
+        const option = resolveVar(`--ud-tag-${color}-option-ink`, vars)
+        const ratio = contrast(parseColor(option), parseColor(bg))
+        if (ratio < 4.5)
+          failures.push(`${name} ${color} option: ${ratio.toFixed(2)} < 4.5`)
+      }
+    }
+    expect(failures).toEqual([])
+  })
+
+  it('keeps dark tag ink above 4.5 and light tag ink at least 3', () => {
+    const failures: string[] = []
+    const darkVars = new Map([
+      ...root,
+      ...dark,
+    ])
+    for (const color of colors) {
+      const lightRatio = contrast(
+        parseColor(resolveVar(`--ud-tag-${color}-ink`, root)),
+        parseColor(resolveVar(`--ud-tag-${color}-bg`, root)),
+      )
+      if (lightRatio < 3)
+        failures.push(`light ${color} ink: ${lightRatio.toFixed(2)} < 3`)
+
+      const darkRatio = contrast(
+        parseColor(resolveVar(`--ud-tag-${color}-ink`, darkVars)),
+        parseColor(resolveVar(`--ud-tag-${color}-bg`, darkVars)),
+      )
+      if (darkRatio < 4.5)
+        failures.push(`dark ${color} ink: ${darkRatio.toFixed(2)} < 4.5`)
+    }
+    expect(failures).toEqual([])
+  })
+})
+
+describe('token parity extras', () => {
+  it('does not declare dark-only semantic tokens', () => {
+    expect([
+      ...dark.keys(),
+    ].filter(name => !root.has(name))).toEqual([])
+  })
+})
+
+describe('dark surface details', () => {
+  const shadowRoot = readBlock(shadowCss, ':root')
+  const shadowDark = readBlock(shadowCss, '.dark')
+  const darkVars = new Map([
+    ...root,
+    ...dark,
+  ])
+
+  function ratio(fg: string, bg: string, vars: Map<string, string>) {
+    return contrast(
+      parseColor(resolveVar(fg, vars)),
+      parseColor(resolveVar(bg, vars)),
+    )
+  }
+
+  it('keeps tooltip text readable in both themes', () => {
+    expect(ratio('--ud-color-text-on-inverse', '--ud-color-bg-inverse', root)).toBeGreaterThanOrEqual(4.5)
+    expect(ratio('--ud-color-text-on-inverse', '--ud-color-bg-inverse', darkVars)).toBeGreaterThanOrEqual(4.5)
+  })
+
+  it('keeps borders distinguishable from their surface', () => {
+    expect(ratio('--ud-color-border', '--ud-color-bg-surface', root)).toBeGreaterThanOrEqual(1.4)
+    expect(ratio('--ud-color-border', '--ud-color-bg-surface', darkVars)).toBeGreaterThanOrEqual(1.4)
+    expect(ratio('--ud-color-border-strong', '--ud-color-bg-surface', darkVars)).toBeGreaterThanOrEqual(2)
+  })
+
+  it('strengthens every shadow alpha step in dark', () => {
+    const alphas = [
+      ...shadowRoot.keys(),
+    ].filter(name => name.startsWith('--ud-shadow-a'))
+    expect(alphas.length).toBeGreaterThan(0)
+    const failures: string[] = []
+    for (const name of alphas) {
+      const light = Number.parseFloat(shadowRoot.get(name) ?? '0')
+      const darkValue = shadowDark.get(name)
+      if (!darkValue) {
+        failures.push(`${name} missing in .dark`)
+        continue
+      }
+      const darkAlpha = Number.parseFloat(darkValue)
+      if (darkAlpha <= light)
+        failures.push(`${name}: ${darkAlpha} <= ${light}`)
+    }
+    expect(failures).toEqual([])
+  })
+
+  it('composes shadows through alpha tokens instead of literal percentages', () => {
+    expect(shadowCss).not.toMatch(/rgb\(var\(--ud-shadow-(?:brand-)?rgb\) \/ \d+%\)/)
+  })
+})
+
+describe('motion token adoption', () => {
+  const motionCss = readFileSync(new URL('../../../tokens/src/motion.css', import.meta.url), 'utf8')
+  const motionTokens = new Set(
+    [
+      ...motionCss.matchAll(/--(ud-motion-[a-z-]+):/g),
+    ].map(match => `--${match[1]}`),
+  )
+
+  it('does not hardcode tokenised transition timings in component themes', () => {
+    const violations: string[] = []
+    for (const file of themeFiles()) {
+      const source = readFileSync(file, 'utf8')
+      for (const block of source.matchAll(/transition:[^;]*;/g)) {
+        if (/0\.15s|0\.2s|0\.25s|0\.3s/.test(block[0]))
+          violations.push(`${file}: ${block[0].replace(/\s+/g, ' ').trim()}`)
+      }
+    }
+    expect(violations).toEqual([])
+  })
+
+  it('only references declared motion easing tokens', () => {
+    const problems = new Set<string>()
+    for (const file of themeFiles()) {
+      const source = readFileSync(file, 'utf8')
+      for (const match of source.matchAll(/var\((--ud-motion-ease-[a-z-]+)\)/g)) {
+        if (!motionTokens.has(match[1]))
+          problems.add(`${file}: ${match[1]}`)
+      }
+    }
+    expect([...problems]).toEqual([])
+  })
+
+  it('adopts control heights and spacing in Button', () => {
+    const button = readFileSync(fileURLToPath(new URL('../components/button/theme.css', import.meta.url)), 'utf8')
+    expect(button).toContain('var(--ud-control-height-md)')
+    expect(button).toContain('var(--ud-space-4)')
+  })
+})
+
+describe('base token adoption', () => {
+  it('uses control-height tokens for standard component heights', () => {
+    const violations: string[] = []
+    for (const file of themeFiles()) {
+      for (const line of readFileSync(file, 'utf8').split('\n')) {
+        if (/^\s*--ud-[a-z-]+-height: (?:24|28|32|40|48)px;/.test(line))
+          violations.push(`${file}: ${line.trim()}`)
+      }
+    }
+    expect(violations).toEqual([])
+  })
+
+  it('uses spacing tokens for standard component paddings', () => {
+    const violations: string[] = []
+    for (const file of themeFiles()) {
+      for (const line of readFileSync(file, 'utf8').split('\n')) {
+        if (/^\s*--ud-[a-z-]+-padding(?:-inline|-block)?: (?:8|12|16|20|24)px;/.test(line))
+          violations.push(`${file}: ${line.trim()}`)
+      }
+    }
+    expect(violations).toEqual([])
+  })
+})
+
+describe('icon token adoption', () => {
+  it('uses icon-size tokens for standard icon sizes', () => {
+    const violations: string[] = []
+    for (const file of themeFiles()) {
+      for (const line of readFileSync(file, 'utf8').split('\n')) {
+        if (/^\s*--ud-[a-z-]+-icon-size: (?:16|20|24|32)px;/.test(line))
+          violations.push(`${file}: ${line.trim()}`)
+      }
+    }
+    expect(violations).toEqual([])
+  })
+})
+
+describe('deprecated aliases', () => {
+  it('does not use bg-white in component and playground styles', () => {
+    const violations: string[] = []
+    for (const file of [
+      ...themeFiles(),
+      ...cssFiles(),
+    ]) {
+      if (readFileSync(file, 'utf8').includes('var(--ud-color-bg-white)'))
+        violations.push(file)
+    }
+    expect(violations).toEqual([])
+  })
+})
+
+describe('brand washes', () => {
+  const names = [
+    '--ud-color-brand-subtle-weak',
+    '--ud-color-brand-subtle',
+    '--ud-color-brand-subtle-strong',
+    '--ud-color-brand-subtle-active',
+  ]
+  const darkVars = new Map([
+    ...root,
+    ...dark,
+  ])
+
+  it('orders the light washes from weakest to strongest', () => {
+    const values = names.map(name => luminance(parseColor(resolveVar(name, root)))
+      .valueOf())
+    expect(values[0]).toBeGreaterThan(values[1])
+    expect(values[1]).toBeGreaterThan(values[2])
+    expect(values[2]).toBeGreaterThan(values[3])
+  })
+
+  it('uses the 12/20/28/35 alpha ladder in dark', () => {
+    const alphas = names.map((name) => {
+      const value = darkVars.get(name) ?? ''
+      const match = value.match(/\/\s*(\d+)%/)
+      if (!match)
+        throw new Error(`No alpha for ${name}: ${value}`)
+      return Number(match[1])
+    })
+    expect(alphas).toEqual([12, 20, 28, 35])
+  })
+})
+
+describe('border width adoption', () => {
+  it('uses border-width tokens for 1px and hairline borders', () => {
+    const violations: string[] = []
+    for (const file of themeFiles()) {
+      for (const line of readFileSync(file, 'utf8').split('\n')) {
+        if (/^\s*border(?:-(?:top|bottom|left|right|block|inline))?: (?:1|0\.5)px(?:;| )/.test(line))
+          violations.push(`${file}: ${line.trim()}`)
+      }
     }
     expect(violations).toEqual([])
   })

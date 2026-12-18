@@ -1,0 +1,44 @@
+.ud-stack {
+  display: grid;
+  grid-template: 'stack' / minmax(0, 1fr);
+  align-items: center;
+  justify-items: center;
+  min-width: 0;
+}
+
+.ud-stack > * {
+  grid-area: stack;
+  min-width: 0;
+}
+
+.ud-stack--align-start {
+  align-items: start;
+}
+
+.ud-stack--align-center {
+  align-items: center;
+}
+
+.ud-stack--align-end {
+  align-items: end;
+}
+
+.ud-stack--align-stretch {
+  align-items: stretch;
+}
+
+.ud-stack--justify-start {
+  justify-items: start;
+}
+
+.ud-stack--justify-center {
+  justify-items: center;
+}
+
+.ud-stack--justify-end {
+  justify-items: end;
+}
+
+.ud-stack--justify-stretch {
+  justify-items: stretch;
+}

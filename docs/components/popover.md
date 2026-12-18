@@ -110,7 +110,7 @@ description: 悬停或点击时在附近浮出的气泡卡片，可放标题、�
 
 | 项 | 实现 |
 | --- | --- |
-| 背景 | `--ud-color-bg-white`（规范 float） |
+| 背景 | `--ud-color-bg-surface`（规范 float） |
 | 描边 | `--ud-color-border-card` |
 | 投影 | `--ud-shadow-down-s4` |
 | 圆角 | `--ud-radius-s`（图上约 6.5px ÷ 2 量到，用 6px） |

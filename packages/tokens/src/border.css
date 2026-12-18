@@ -1,0 +1,5 @@
+:root {
+  /* Border widths from design/design-language/style.md. */
+  --ud-border-width: 1px;
+  --ud-border-width-hairline: 0.5px;
+}

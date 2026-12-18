@@ -84,7 +84,7 @@
 /* Timing is unspecified (inferred). */
 .ud-tooltip-enter-active,
 .ud-tooltip-leave-active {
-  transition: opacity 0.15s ease-out;
+  transition: opacity var(--ud-motion-duration-fast) var(--ud-motion-ease-out);
 }
 
 .ud-tooltip-enter-from,

@@ -119,7 +119,7 @@
 
 /* Specified for collaboration badges: a 2px ring in the surrounding background colour. */
 .ud-badge__mark--ring {
-  box-shadow: 0 0 0 2px var(--ud-color-bg-white);
+  box-shadow: 0 0 0 2px var(--ud-color-bg-surface);
 }
 
 .ud-badge__mark--outline {
